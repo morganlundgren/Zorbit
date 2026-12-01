@@ -6,9 +6,10 @@ Innan du gör något annat i en ny session:
 2. Kör `git checkout main && git pull origin main`.
 3. Skapa en ny branch från main och checka ut den: `git checkout -b session/<git-användarnamn>-<YYYYMMDD-HHMM>`
    (användarnamn från `git config user.name`, mellanslag ersätts med `-`).
-4. Berätta kort för användaren vilken branch som skapats.
+4. Läs alla `.md`-filer i repot (utom i `node_modules`): `PROJECT_CONTEXT.md`, `README.md`, `.claude/commands/` och eventuella nya. Då har du aktuell kontext om nuläge och beslut, även om en kollega har ändrat något sedan sist.
+5. Berätta kort för användaren vilken branch som skapats och sammanfatta nuläget i en eller två meningar, så att användaren ser om något har missats.
 
-Hoppa över steg 1–3 om du redan står på en `session/`-branch (t.ex. vid resume/fortsatt session) – fortsätt då på den.
+Hoppa över steg 1–3 om du redan står på en `session/`-branch (t.ex. vid resume/fortsatt session) – fortsätt då på den. Steg 4–5 gäller även vid resume om du saknar kontext (t.ex. efter `/clear`).
 Jobba aldrig direkt på `main`.
 
 ## Under sessionen

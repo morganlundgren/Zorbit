@@ -166,23 +166,54 @@
 .black-hole__core {
   background: #000;
 }
+/* Glödande kant på insidan av hålet */
+.black-hole__rim {
+  background: radial-gradient(closest-side, transparent 72%, #a4521f44 88%, #e07a2f99 96%, #ffc46aee 100%);
+  box-shadow: inset 0 0 24px 3px #ffc46acc;
+  animation: hole-pulse 7s ease-in-out -3.5s infinite;
+  will-change: opacity;
+}
+/* Extra glöd som tänds när man hovrar Start flight (styrs av data-hot på .home) */
+.black-hole__flare {
+  box-shadow: 0 0 40px 8px #ffd58a, 0 0 140px 40px #ff9a3c, 0 0 300px 90px #c2531f99;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.home[data-hot="true"] .black-hole__flare {
+  opacity: 0.8;
+}
+/* Ackretionsskiva: ljusband över mitten med ljus som flyter förbi */
+.black-hole__disk {
+  inset: auto;
+  left: -8%;
+  right: -8%;
+  top: 50%;
+  height: 3.2%;
+  translate: 0 -50%;
+  border-radius: 50%;
+  overflow: hidden;
+  filter: blur(3px);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+.black-hole__disk-flow {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: linear-gradient(90deg, #d9ae6aaa, #ffe2a8 50%, #d9ae6aaa);
+  background-size: 25% 100%;
+  animation: disk-flow 14s linear infinite;
+  will-change: transform;
+}
+@keyframes disk-flow {
+  to { transform: translateX(-50%); }
+}
 @keyframes hole-spin {
   to { transform: rotate(360deg); }
 }
 @keyframes hole-pulse {
   0%, 100% { opacity: 0.75; }
   50% { opacity: 1; }
-}
-
-.light-streak {
-  background: radial-gradient(ellipse at center, #f3d28f 0%, #c9974f88 40%, transparent 75%);
-  filter: blur(6px);
-  opacity: 0.85;
-  animation: streak-pulse 7s ease-in-out infinite;
-}
-@keyframes streak-pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 0.95; }
 }
 
 .stars {
@@ -195,18 +226,59 @@
 }
 
 /* ---------- Varningsknapp (CSS) ---------- */
+/* Puls i "lub-dub"-rytm för knappen */
+@keyframes alarm-pulse {
+  0%, 100% { opacity: 0.35; }
+  12% { opacity: 1; }
+  30% { opacity: 0.5; }
+  42% { opacity: 0.85; }
+}
+@keyframes hazard-slide {
+  to { background-position: 39.598px 0; }
+}
+.home { --pulse: 1.2s; }
+
 .hazard-button {
+  position: relative;
+  isolation: isolate;
   padding: 10px 16px;
   border-radius: 16px;
+  /* Ränder med 28px period. Tile-storleken 28/cos(45°) gör att de kan glida sömlöst */
   background: repeating-linear-gradient(45deg, #fdbb14 0 14px, #141414 14px 28px);
+  background-size: 39.598px 39.598px;
+  animation: hazard-slide 1.6s linear infinite paused;
   cursor: pointer;
-  transition: transform 150ms, filter 150ms;
+  transition: transform 150ms;
 }
-.hazard-button:hover { transform: scale(1.05); filter: brightness(1.1); }
+/* Röd glöd som pumpar ut bakom knappen */
+.hazard-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 16px;
+  box-shadow: 0 0 18px 4px #ff3b2a, 0 0 60px 18px #e8362b99;
+  opacity: 0;
+}
+.hazard-button:hover,
+.hazard-button:focus-visible {
+  transform: scale(1.05);
+  animation-play-state: running;
+}
+.hazard-button:hover::before,
+.hazard-button:focus-visible::before {
+  animation: alarm-pulse var(--pulse) ease-in-out infinite;
+}
+.hazard-button:hover .hazard-button__face::before,
+.hazard-button:focus-visible .hazard-button__face::before {
+  animation: alarm-pulse var(--pulse) ease-in-out infinite;
+}
 .hazard-button:active { transform: scale(0.97); }
 .hazard-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .hazard-button:disabled { opacity: 0.5; pointer-events: none; }
 .hazard-button__face {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-width: 12.5rem;
   align-items: center;
@@ -221,9 +293,21 @@
   font-weight: 600;
   color: #fff;
 }
+/* Ljusare röd yta som pulserar ovanpå bakgrunden men under texten */
+.hazard-button__face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(#ff6a55, #d12a1e);
+  opacity: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .black-hole__glow, .black-hole__ring, .light-streak { animation: none; }
+  .black-hole__glow, .black-hole__rim, .black-hole__ring, .black-hole__disk-flow,
+  .hazard-button, .hazard-button::before,
+  .hazard-button__face::before { animation: none !important; }
 }
 
 /* ---------- Spelsidan ---------- */
