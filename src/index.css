@@ -316,3 +316,140 @@
   .hazard-button, .hazard-button::before,
   .hazard-button__face::before { animation: none !important; }
 }
+
+/* ---------- Spelsidan ---------- */
+.game-bg {
+  background:
+    /* mörka kanter (vinjett) */
+    radial-gradient(ellipse at 50% 50%, transparent 55%, #000000aa 100%),
+    /* svag värme runt hålet */
+    radial-gradient(circle at 84% 78%, #2a12061f 0%, transparent 22%),
+    /* svaga nebulosor */
+    radial-gradient(ellipse 45% 35% at 22% 30%, #1a0f3a40 0%, transparent 100%),
+    radial-gradient(ellipse 40% 30% at 60% 8%, #0b1a3a38 0%, transparent 100%),
+    radial-gradient(ellipse 35% 30% at 10% 85%, #1c0b2a30 0%, transparent 100%),
+    #010103;
+}
+
+/* Ankarpunkt (0×0) i hålets mittpunkt; allt inuti centreras här.
+   --hole-d är hålets diameter, allt annat (banor, raket) skalas efter den. */
+.orbit-anchor {
+  --hole-d: clamp(180px, 24vw, 440px);
+  position: absolute;
+  left: 84%;
+  top: 78%;
+  width: 0;
+  height: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+.orbit-anchor .black-hole {
+  --d: var(--hole-d);
+  left: 0;
+  top: 0;
+}
+.orbit-anchor .black-hole__glow {
+  box-shadow: 0 0 18px 2px #ffb454, 0 0 50px 10px #e07a2f, 0 0 120px 30px #a4521f55;
+}
+.orbit-streak {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hole-d) * 2.6);
+  height: 10px;
+  translate: -50% -50%;
+}
+.orbit-rings {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hole-d) * 3);
+  height: calc(var(--hole-d) * 3);
+  translate: -50% -50%;
+  overflow: visible;
+}
+.orbit-rings circle {
+  fill: none;
+  stroke: #ffffffb0;
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Raketen står still vid hålets kant uppe till vänster (.orbit-angle) med nosen bort
+   från hålet. .orbit-arm flyttar ut den till radien --orbit-r (i hålradier); radien
+   animeras mjukt vid ändring. Raketen skakar lätt, som om den kämpar mot dragningen. */
+.orbit-angle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: rotate(-48deg);
+}
+.orbit-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(calc(var(--hole-d) / -2 * var(--orbit-r)));
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.orbit-rocket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(34px, calc(var(--hole-d) * 0.15), 64px);
+  height: auto;
+  translate: -50% -50%;
+  overflow: visible;
+  animation: rocket-strain 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+.orbit-rocket__flame {
+  transform-origin: 0 26px;
+  animation: flame-flicker 0.16s ease-in-out infinite alternate;
+}
+@keyframes rocket-strain {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-1.5px) rotate(-1.5deg); }
+  50% { transform: translateY(0.5px) rotate(0.5deg); }
+  75% { transform: translateY(-1px) rotate(1.5deg); }
+}
+@keyframes flame-flicker {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.1); }
+}
+
+/* Tidsstapel: krymper från full till tom med transform */
+.timer-bar {
+  animation: timer-drain linear forwards;
+  transition: background-color 300ms;
+}
+.timer-bar--calm { background-color: #fff1c9; }
+.timer-bar--warning { background-color: #ffb454; }
+.timer-bar--danger { background-color: #ff6b5b; }
+@keyframes timer-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-rocket, .orbit-rocket__flame { animation: none; }
+}
+
+/* Panel i spelets tema: nästan svart glas med en tunn varm kant som hålets fotonring.
+   Kontrast mot panelen (≈ #06060c): #eef2ff 18.1:1, #ffd58a 14.6:1, #c7d2fe 13.5:1 (alla AAA),
+   placeholder #8b86a3 5.8:1. Fokusramen #ffb454 11.5:1. */
+.panel {
+  border: 1px solid #ffb45447;
+  border-radius: 1.5rem;
+  background: #07070de6;
+  box-shadow: inset 0 1px 0 #ffd58a1f, 0 0 32px #e07a2f14, 0 24px 60px #000000b3;
+  backdrop-filter: blur(6px);
+}
+.panel--input {
+  cursor: text;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.panel--input:focus-within {
+  border-color: #ffb454;
+  box-shadow: 0 0 0 2px #ffb454, inset 0 1px 0 #ffd58a1f, 0 0 40px #e07a2f33, 0 24px 60px #000000b3;
+}

@@ -3,12 +3,13 @@
 ## 1. Kort sammanfattning
 - Gruppprojekt (kvalitetsprojekt) i en kurs vid Umeå universitet. Vi är en studentgrupp.
 - Daglig prisgissningsapp i stil med Krillion / Fermi-frågor.
-- Varje dag får spelaren 3 "super random" föremål och gissar priset på vart och ett.
+- Varje dag får spelaren 5 "super random" frågor och gissar ett värde på var och en (spelsidans design visar Fermi-frågor med enhet, t.ex. vikt i kg, inte bara priser).
 - Alla får samma runda samma dag. Resultatet kan delas och jämföras med kompisar.
 - Namn i koden: **Zorbit** (se Öppna frågor om "Penny-Wise").
 
 ## 2. Spelregler och poäng
-- 5 föremål per dag, ett gissningsmoment per föremål.
+- 5 frågor per runda, en gissning per fråga.
+- 30 sekunder per fråga. Man går vidare när man svarar eller när tiden tar slut; det som står i fältet skickas då in (tomt = obesvarad).
 - Poäng räknas på **procentuellt fel**, logaritmiskt tänkt (2x fel är lika illa oavsett prisnivå).
 - Poäng per nivå (provisoriskt): **10 / 40 / 70 / 100**.
 - Nivåer, från sämst till bäst: Utkanten → Ackretionsskivan → Händelsehorisonten → Singulariteten.
@@ -35,9 +36,15 @@
 - React 19 + Vite 8 (`@vitejs/plugin-react`), JavaScript (JSX, inte TypeScript).
 - Tailwind CSS 4 (`@tailwindcss/vite`) + `tw-animate-css`.
 - shadcn (stil `base-nova`, `@base-ui/react`, lucide-react). Hittills finns bara `Button` i `src/components/ui/`.
-- Lint: oxlint (`npm run lint`). Alias `@` → `src`.
+- Lint: oxlint (`npm run lint`). Alias `@` → `/src` (rotrelativt i `vite.config.js`; en absolut sökväg gav dubbla React-kopior och vit sida när projektet startades från `c:\` med litet c på Windows).
 - Skript: `npm run dev`, `npm run build`, `npm run preview`.
-- Nuläge: Startsidan är byggd i `src/pages/Home.jsx`. Det svarta hålet (`components/BlackHole.jsx`) och knappen (`components/HazardButton.jsx`) är helt i CSS (stilar i `index.css`); PNG-filerna i `src/assets/` används inte längre. Effekter: roterande fotonring, pulserande glöd och glödande inre kant, ackretionsskiva, hover på "Start flight" (röd hjärtslagspuls på knappen, glidande varningsränder och hålet får starkare orange glöd; styrs av `hot`-state i `Home.jsx`), samt partiklar som spiralerar in mot mitten (`components/Particles.jsx`, `<canvas>`, pausas när fliken är dold). Animationer ska bara röra `transform`/`opacity` av prestandaskäl. Prestanda: `lib/usePerformanceTier.js` mäter bildfrekvensen och sätter `data-quality="low"` på startsidan om den ligger under ~28 fps i två 2-sekundersfönster; då tas partiklarna bort och pulser/flöde stängs av (stilar i `index.css`). Växlingen går bara åt ett håll. Mätning visade att de stora CSS-lagren (glöd, kant, skiva) kostar mer än partiklarna, så WebGL för partiklarna löste inte problemet. `App.jsx` renderar bara `Home`. Ingen spellogik, data eller routing än; nav-länkar och "Start flight" gör inget ännu (`onStart`-prop finns).
+- Nuläge:
+  - Startsidan är byggd i `src/pages/Home.jsx`. Det svarta hålet (`components/BlackHole.jsx`) och knappen (`components/HazardButton.jsx`) är helt i CSS (stilar i `index.css`); PNG-filerna i `src/assets/` används inte längre. Effekter: roterande fotonring, pulserande glöd och glödande inre kant, ackretionsskiva, hover på "Start flight" (röd hjärtslagspuls på knappen, glidande varningsränder och hålet får starkare orange glöd; styrs av `hot`-state i `Home.jsx`), samt partiklar som spiralerar in mot mitten (`components/Particles.jsx`, `<canvas>`, pausas när fliken är dold). Animationer ska bara röra `transform`/`opacity` av prestandaskäl. Prestanda: `lib/usePerformanceTier.js` mäter bildfrekvensen och sätter `data-quality="low"` på startsidan om den ligger under ~28 fps i två 2-sekundersfönster; då tas partiklarna bort och pulser/flöde stängs av (stilar i `index.css`). Växlingen går bara åt ett håll. Mätning visade att de stora CSS-lagren (glöd, kant, skiva) kostar mer än partiklarna, så WebGL för partiklarna löste inte problemet. Nav-länkarna gör inget ännu.
+  - Skärmväxling i `App.jsx` med state (`home` → `game` → `summary`), ingen router. Ljud av/på-state ligger i `App` och delas av sidorna (inget ljud finns än).
+  - Spelsidan `src/pages/Game.jsx`: en fråga i taget via `components/QuestionRound.jsx` (timer, frågekort, gissningsfält, "Next item"). Bakgrunden `components/OrbitBackdrop.jsx` visar ett mindre svart hål nere till höger med tre streckade omloppsbanor utanför hålet och en SVG-raket (mörk siluett med varmt kantljus från hålet) som står still på innersta banan uppe till vänster om hålet med motorn mot hålet och skakar lätt ("håller på att åka in"). Raketen kretsar inte. Propen `distance` (0–1) flyttar ut raketen mot yttersta banan; tanken är att bra gissningar senare ska ta den längre ut. Den är inte kopplad till gissningarna än. Bakgrunden (`.game-bg`) är nästan svart med svaga nebulosor och vinjett, plus ett statiskt stjärnfält på canvas (`components/Starfield.jsx`, fast slumpfrö). Används även av slutskärmen.
+  - Rutorna på spelsidan använder klassen `.panel` (nästan svart glas med tunn bärnstenskant) så att de matchar hålets färger. Text: rubrik `#ffd58a`, brödtext indigo-50, etiketter indigo-200; alla AAA-kontrast.
+  - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar. Samma ordning varje gång (ingen dagsslump än).
+  - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm (gissning mot svar). Poäng, nivåer och den riktiga resultatsidan saknas.
 - Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
 
 ## 5. Data och valuta
@@ -51,7 +58,7 @@
 
 ## 6. Beslutat vs. föreslaget vs. avvisat
 **Beslutat**
-- Daglig runda med 3 föremål, samma för alla.
+- Daglig runda med 5 frågor, samma för alla. 30 sekunder per fråga.
 - Rymdtema med utomjording och svart hål-nivåer.
 - Poäng på procentuellt fel.
 - Webbstack enligt repot (React, Vite, Tailwind, shadcn).
