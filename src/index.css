@@ -133,6 +133,16 @@
     }
 }
 
+/* ---------- Effektinställningar ----------
+   Sätts av SettingsProvider från reglagen på inställningssidan (0–1). */
+:root {
+  --fx-pulse: 1; /* hur kraftigt ljuset blinkar */
+  --fx-motion: 1; /* hastighet på det som rör sig */
+  --fx-glow: 1; /* styrka på sken runt hålet */
+  --fx-speed: max(var(--fx-motion), 0.05); /* aldrig 0, för att slippa division med noll */
+  --pulse: 1.2s; /* knappens puls-takt */
+}
+
 /* ---------- Svart hål (CSS) ---------- */
 .black-hole {
   --d: max(94vw, 108vh);
@@ -152,6 +162,7 @@
 }
 .black-hole__glow {
   box-shadow: 0 0 30px 4px #ffb454, 0 0 90px 20px #e07a2f, 0 0 220px 60px #a4521f88;
+  opacity: var(--fx-glow);
   animation: hole-pulse 7s ease-in-out infinite;
   will-change: opacity;
 }
@@ -168,6 +179,7 @@
 .black-hole__rim {
   background: radial-gradient(closest-side, transparent 72%, #a4521f44 88%, #e07a2f99 96%, #ffc46aee 100%);
   box-shadow: inset 0 0 24px 3px #ffc46acc;
+  opacity: var(--fx-glow);
   animation: hole-pulse 7s ease-in-out -3.5s infinite;
   will-change: opacity;
 }
@@ -178,7 +190,7 @@
   transition: opacity 600ms ease;
 }
 .home[data-hot="true"] .black-hole__flare {
-  opacity: 0.8;
+  opacity: calc(0.8 * var(--fx-glow));
 }
 /* Ackretionsskiva: ljusband över mitten med ljus som flyter förbi */
 .black-hole__disk {
@@ -200,15 +212,16 @@
   width: 200%;
   background: linear-gradient(90deg, #d9ae6aaa, #ffe2a8 50%, #d9ae6aaa);
   background-size: 25% 100%;
-  animation: disk-flow 14s linear infinite;
+  animation: disk-flow calc(14s / var(--fx-speed)) linear infinite;
   will-change: transform;
 }
 @keyframes disk-flow {
   to { transform: translateX(-50%); }
 }
+/* Pulsen skalas av --fx-pulse (0 = stilla på mittvärdet 0.875) och av glödstyrkan */
 @keyframes hole-pulse {
-  0%, 100% { opacity: 0.75; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: calc((0.875 - 0.125 * var(--fx-pulse)) * var(--fx-glow)); }
+  50% { opacity: calc((0.875 + 0.125 * var(--fx-pulse)) * var(--fx-glow)); }
 }
 
 .stars {
@@ -222,17 +235,16 @@
 
 /* ---------- Varningsknapp (CSS) ---------- */
 /* Puls i "lub-dub"-rytm för knappen */
+/* Skalas av --fx-pulse: vid 0 lyser knappen stadigt (0.65) i stället för att pulsera */
 @keyframes alarm-pulse {
-  0%, 100% { opacity: 0.35; }
-  12% { opacity: 1; }
-  30% { opacity: 0.5; }
-  42% { opacity: 0.85; }
+  0%, 100% { opacity: calc(0.65 - 0.3 * var(--fx-pulse)); }
+  12% { opacity: calc(0.65 + 0.35 * var(--fx-pulse)); }
+  30% { opacity: calc(0.65 - 0.15 * var(--fx-pulse)); }
+  42% { opacity: calc(0.65 + 0.2 * var(--fx-pulse)); }
 }
 @keyframes hazard-slide {
   to { background-position: 39.598px 0; }
 }
-.home { --pulse: 1.2s; }
-
 .hazard-button {
   position: relative;
   isolation: isolate;
@@ -241,7 +253,7 @@
   /* Ränder med 28px period. Tile-storleken 28/cos(45°) gör att de kan glida sömlöst */
   background: repeating-linear-gradient(45deg, #fdbb14 0 14px, #141414 14px 28px);
   background-size: 39.598px 39.598px;
-  animation: hazard-slide 1.6s linear infinite paused;
+  animation: hazard-slide calc(1.6s / var(--fx-speed)) linear infinite paused;
   cursor: pointer;
   transition: transform 150ms;
 }
@@ -299,22 +311,23 @@
   opacity: 0;
 }
 
-/* Långsam dator (mätt i usePerformanceTier): stäng av det som komponeras om varje bildruta */
-.home[data-quality="low"] .black-hole__glow,
-.home[data-quality="low"] .black-hole__rim,
-.home[data-quality="low"] .black-hole__disk-flow,
-.home[data-quality="low"] .hazard-button,
-.home[data-quality="low"] .hazard-button::before,
-.home[data-quality="low"] .hazard-button__face::before {
+/* Långsam dator (mätt i usePerformanceTier, sätts som data-quality på <html>):
+   stäng av det som komponeras om varje bildruta. Knappens puls och ränder får vara kvar,
+   de sitter på ett litet element. */
+:root[data-quality="low"] .black-hole__glow,
+:root[data-quality="low"] .black-hole__rim,
+:root[data-quality="low"] .black-hole__disk-flow {
   animation: none !important;
   will-change: auto;
 }
-.home[data-quality="low"] .black-hole__disk { filter: none; }
+:root[data-quality="low"] .black-hole__disk { filter: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .black-hole__glow, .black-hole__rim, .black-hole__disk-flow,
-  .hazard-button, .hazard-button::before,
-  .hazard-button__face::before { animation: none !important; }
+/* Rörelse 0 %: frys allt som glider eller skakar (inställningssidan) */
+:root[data-fx-motion="off"] .black-hole__disk-flow,
+:root[data-fx-motion="off"] .hazard-button,
+:root[data-fx-motion="off"] .orbit-rocket,
+:root[data-fx-motion="off"] .orbit-rocket__flame {
+  animation-play-state: paused !important;
 }
 
 /* ---------- Spelsidan ---------- */
@@ -400,12 +413,12 @@
   height: auto;
   translate: -50% -50%;
   overflow: visible;
-  animation: rocket-strain 2.4s ease-in-out infinite;
+  animation: rocket-strain calc(2.4s / var(--fx-speed)) ease-in-out infinite;
   will-change: transform;
 }
 .orbit-rocket__flame {
   transform-origin: 0 26px;
-  animation: flame-flicker 0.16s ease-in-out infinite alternate;
+  animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite alternate;
 }
 @keyframes rocket-strain {
   0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -431,9 +444,6 @@
   to { transform: scaleX(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .orbit-rocket, .orbit-rocket__flame { animation: none; }
-}
 
 /* Panel i spelets tema: nästan svart glas med en tunn varm kant som hålets fotonring.
    Kontrast mot panelen (≈ #06060c): #eef2ff 18.1:1, #ffd58a 14.6:1, #c7d2fe 13.5:1 (alla AAA),
@@ -452,4 +462,81 @@
 .panel--input:focus-within {
   border-color: #ffb454;
   box-shadow: 0 0 0 2px #ffb454, inset 0 1px 0 #ffd58a1f, 0 0 40px #e07a2f33, 0 24px 60px #000000b3;
+}
+
+/* ---------- Inställningar: reglage och brytare ---------- */
+.fx-slider {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.fx-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb454 var(--fill), #62628a var(--fill));
+}
+.fx-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb454 var(--fill), #62628a var(--fill));
+}
+.fx-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid #ffb454;
+  background: #fff1c9;
+  box-shadow: 0 0 12px #ffb454aa;
+}
+.fx-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #ffb454;
+  background: #fff1c9;
+  box-shadow: 0 0 12px #ffb454aa;
+}
+.fx-slider:focus-visible {
+  outline: 2px solid #ffb454;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.fx-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid #ffb45470;
+  background: #62628a;
+  transition: background-color 150ms, border-color 150ms;
+}
+.fx-switch--on {
+  background: #ffb454;
+  border-color: #ffd58a;
+}
+.fx-switch:focus-visible {
+  outline: 2px solid #ffb454;
+  outline-offset: 3px;
+}
+.fx-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: #fff1c9;
+  box-shadow: 0 1px 4px #0008;
+  transition: transform 150ms;
+}
+.fx-switch--on .fx-switch__knob {
+  transform: translateX(1.5rem);
 }

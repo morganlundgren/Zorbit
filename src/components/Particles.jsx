@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 
 // Partiklar som spiralerar in mot singulariteten i mitten av skärmen.
 // Ritas på en <canvas> (billigare än hundratals DOM-element). Pausas när fliken
-// är dold och ritas inte alls om användaren har "reduce motion".
+// är dold. Antalet (count) kan ändras medan den körs utan att partiklarna startar om.
 const TAU = Math.PI * 2
 const BOOST = 1.9 // hur mycket snabbare partiklarna går när knappen hovras
 const TRAIL = 0.05 // svansens längd i sekunder
@@ -10,6 +10,10 @@ const BRIGHTNESS = 0.55 // 1 = full ljusstyrka, lägre = svagare partiklar
 const rand = (a, b) => a + Math.random() * (b - a)
 
 export default function Particles({ count = 80, boost = false, className = "" }) {
+  const countRef = useRef(count)
+  useEffect(() => {
+    countRef.current = count
+  }, [count])
   const ref = useRef(null)
   const boostRef = useRef(boost)
   useEffect(() => {
@@ -17,7 +21,6 @@ export default function Particles({ count = 80, boost = false, className = "" })
   }, [boost])
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const canvas = ref.current
     const ctx = canvas.getContext("2d")
     let w, h, dpr, cx, cy, R, raf, last = 0, mul = 1
@@ -43,7 +46,7 @@ export default function Particles({ count = 80, boost = false, className = "" })
     }
 
     resize()
-    const particles = Array.from({ length: count }, () => {
+    const particles = Array.from({ length: countRef.current }, () => {
       const p = {}
       spawn(p, true)
       return p
@@ -57,6 +60,14 @@ export default function Particles({ count = 80, boost = false, className = "" })
       mul += ((boostRef.current ? BOOST : 1) - mul) * Math.min(1, rawDt * 3)
       const dt = rawDt * mul
       if (document.hidden || rawDt <= 0) return
+
+      // Anpassa antalet partiklar till reglaget (nya glider in från kanten, överskott tas bort)
+      while (particles.length < countRef.current) {
+        const p = {}
+        spawn(p, false)
+        particles.push(p)
+      }
+      if (particles.length > countRef.current) particles.length = countRef.current
 
       // Rensa hela ytan billigt (ingen blandning) och rita varje partikel som ett kort streck
       ctx.globalCompositeOperation = "source-over"
@@ -96,7 +107,7 @@ export default function Particles({ count = 80, boost = false, className = "" })
       cancelAnimationFrame(raf)
       window.removeEventListener("resize", resize)
     }
-  }, [count])
+  }, [])
 
   return <canvas ref={ref} aria-hidden className={className} />
 }
