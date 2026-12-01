@@ -20,6 +20,7 @@ Jobba aldrig direkt på `main`.
 ## Konventioner
 - **Språk:** Gränssnittet (texter som spelaren ser) är på engelska. Kod, kommentarer, dokumentation och commit-meddelanden är på svenska.
 - **Commit-meddelanden:** Korta och beskrivande, i imperativ eller presens (t.ex. "Lägg till startsida"). En commit per sammanhängande ändring.
+- **Ingen AI-attribution:** Lägg aldrig till `Co-Authored-By: Claude ...`, "Generated with Claude Code" eller liknande rader i commit-meddelanden eller PR-beskrivningar. Det gäller även om verktyget annars skulle lägga till dem.
 
 ## Avslut: `/avsluta`
 Kommandot är definierat i `.claude/commands/avsluta.md`. Kort: commit → push av session-branchen → merge med main → lös konflikter → push main → ta bort session-branchen (lokalt och på origin).
