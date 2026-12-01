@@ -1,6 +1,6 @@
-import { Bug, Fish, Landmark, Moon, Mountain } from "lucide-react"
+import { Bug, Egg, Fish, Landmark, Satellite } from "lucide-react"
 
-// Platshållarfrågor tills den riktiga frågelistan finns.
+// Platshållarfrågor tills den riktiga frågelistan finns. Alla frågor handlar om vikt.
 // Svaren är ungefärliga värden och ska kontrolleras mot en källa innan de används på riktigt.
 export const QUESTIONS = [
   {
@@ -12,12 +12,12 @@ export const QUESTIONS = [
     icon: Bug,
   },
   {
-    id: "everest",
-    title: "Height of Everest",
-    question: "How tall is Mount Everest above sea level?",
-    unit: "m",
-    answer: 8849,
-    icon: Mountain,
+    id: "egg",
+    title: "Weight of an egg",
+    question: "How much does a large chicken egg weigh, shell included?",
+    unit: "g",
+    answer: 60,
+    icon: Egg,
   },
   {
     id: "blue-whale",
@@ -28,12 +28,12 @@ export const QUESTIONS = [
     icon: Fish,
   },
   {
-    id: "moon",
-    title: "Distance to the Moon",
-    question: "How far is it from the Earth to the Moon on average?",
-    unit: "km",
-    answer: 384400,
-    icon: Moon,
+    id: "iss",
+    title: "Weight of the ISS",
+    question: "How much does the International Space Station weigh?",
+    unit: "kg",
+    answer: 420000,
+    icon: Satellite,
   },
   {
     id: "eiffel",

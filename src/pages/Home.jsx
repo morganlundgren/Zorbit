@@ -15,7 +15,7 @@ export default function Home({ muted, onToggleMute, onStart, onNavigate }) {
       <section className="relative z-10 mt-2 flex flex-col items-center px-6 text-center">
         <h1 className="font-orbitron text-6xl font-bold tracking-wide text-indigo-50 sm:text-8xl">Zorbit</h1>
         <p className="mt-8 max-w-xl text-base uppercase tracking-wide text-indigo-300 sm:text-xl">
-          Guess five quantities and collect points to escape the black hole
+          Guess the weight of five items and collect points to escape the black hole
         </p>
       </section>
 

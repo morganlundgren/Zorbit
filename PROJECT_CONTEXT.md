@@ -3,7 +3,7 @@
 ## 1. Kort sammanfattning
 - Gruppprojekt (kvalitetsprojekt) i en kurs vid Umeå universitet. Vi är en studentgrupp.
 - Daglig prisgissningsapp i stil med Krillion / Fermi-frågor.
-- Varje dag får spelaren 5 "super random" frågor och gissar ett värde på var och en (spelsidans design visar Fermi-frågor med enhet, t.ex. vikt i kg, inte bara priser).
+- Varje dag får spelaren 5 "super random" frågor och gissar ett värde på var och en (alla frågor handlar om vikt, med enhet som mg, g, kg eller ton).
 - Alla får samma runda samma dag. Resultatet kan delas och jämföras med kompisar.
 - Namn i koden: **Zorbit** (se Öppna frågor om "Penny-Wise").
 
@@ -42,7 +42,7 @@
   - Skärmväxling i `App.jsx` med state (`home` → `game` → `summary`, samt `settings` från menyn), ingen router. Ljud av/på-state ligger i `App` och delas av sidorna (inget ljud finns än).
   - Spelsidan `src/pages/Game.jsx`: en fråga i taget via `components/QuestionRound.jsx` (timer, frågekort, gissningsfält, "Next item"). Bakgrunden `components/OrbitBackdrop.jsx` visar ett mindre svart hål nere till höger (samma `BlackHole` som startsidan, så det följer reglagen på inställningssidan; partiklarna ligger på en egen canvas runt hålet via `Particles` med `holeFraction`, `sizeScale` och `trailScale`, antalet skalas till 80 % av reglaget) med tre streckade omloppsbanor utanför hålet och en SVG-raket (mörk siluett med varmt kantljus från hålet) som står still på innersta banan uppe till vänster om hålet med motorn mot hålet och skakar lätt ("håller på att åka in"). Raketen kretsar inte. Propen `distance` (0–1) flyttar ut raketen mot yttersta banan; tanken är att bra gissningar senare ska ta den längre ut. Den är inte kopplad till gissningarna än. Bakgrunden (`.game-bg`) är nästan svart med svaga nebulosor och vinjett, plus ett statiskt stjärnfält på canvas (`components/Starfield.jsx`, fast slumpfrö). Används även av slutskärmen.
   - Rutorna på spelsidan använder klassen `.panel` (nästan svart glas med tunn bärnstenskant) så att de matchar hålets färger. Text: rubrik `#ffd58a`, brödtext indigo-50, etiketter indigo-200; alla AAA-kontrast.
-  - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar. Samma ordning varje gång (ingen dagsslump än).
+  - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar, och **alla handlar om vikt** (beslut 2026-12-01): myra, hönsägg, blåval, ISS och Eiffeltornet. Samma ordning varje gång (ingen dagsslump än).
   - Poäng och avslöjande: `Game.jsx` har faserna `question` → `reveal` per fråga. `components/RevealCard.jsx` visar rätt svar, gissning, poäng och ny zon; en dold `aria-live`-text läser upp resultatet. Rubrikraden visar totalpoängen. Frågekortets knapp heter "Submit guess".
   - Kamerazoom i `OrbitBackdrop.jsx`: `distance` = totalpoäng / 500. Raketens "världsradie" går 1,3 → 11 hålradier medan scenen (hål, partiklar, banor i `.orbit-scene`) skalas ner (zoom ≈ 1 → 0,27), så raketen på skärmen bara flyttar 1,3 → 3 hålradier och alltid syns. Banorna är zongränserna. Kort motoreffekt (`.orbit-boost`) vid varje förflyttning. Med rörelse av (inställningen eller "minska rörelse") hoppar allt direkt.
   - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm: totalpoäng, uppnådd zon och poäng per fråga. Den riktiga resultatsidan (Figma "Post game") saknas.
