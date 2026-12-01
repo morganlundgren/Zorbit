@@ -2,12 +2,16 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/orbitron";
+@import "@fontsource-variable/space-grotesk";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
+    --font-orbitron: 'Orbitron Variable', sans-serif;
+    --font-grotesk: 'Space Grotesk Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -127,4 +131,97 @@
   html {
     @apply font-sans;
     }
+}
+
+/* ---------- Svart hål (CSS) ---------- */
+.black-hole {
+  --d: max(94vw, 108vh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.black-hole > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.black-hole__glow {
+  box-shadow: 0 0 30px 4px #ffb454, 0 0 90px 20px #e07a2f, 0 0 220px 60px #a4521f88;
+  animation: hole-pulse 7s ease-in-out infinite;
+  will-change: opacity;
+}
+.black-hole__ring {
+  inset: -3px;
+  background: conic-gradient(from 0deg, #fff1c9, #ffb454, #e07a2f, #fff1c9, #ffd58a, #e07a2f, #fff1c9);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: hole-spin 90s linear infinite;
+  will-change: transform;
+}
+.black-hole__core {
+  background: #000;
+}
+@keyframes hole-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes hole-pulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+.light-streak {
+  background: radial-gradient(ellipse at center, #f3d28f 0%, #c9974f88 40%, transparent 75%);
+  filter: blur(6px);
+  opacity: 0.85;
+  animation: streak-pulse 7s ease-in-out infinite;
+}
+@keyframes streak-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.95; }
+}
+
+.stars {
+  background-image: radial-gradient(1.5px 1.5px at 7% 14%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 12% 62%, #fff8 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 8%, #fff9 50%, transparent 51%),
+    radial-gradient(1px 1px at 95% 88%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 3% 90%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 98% 45%, #fff8 50%, transparent 51%);
+}
+
+/* ---------- Varningsknapp (CSS) ---------- */
+.hazard-button {
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: repeating-linear-gradient(45deg, #fdbb14 0 14px, #141414 14px 28px);
+  cursor: pointer;
+  transition: transform 150ms, filter 150ms;
+}
+.hazard-button:hover { transform: scale(1.05); filter: brightness(1.1); }
+.hazard-button:active { transform: scale(0.97); }
+.hazard-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.hazard-button:disabled { opacity: 0.5; pointer-events: none; }
+.hazard-button__face {
+  display: flex;
+  min-width: 12.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 2rem;
+  border-radius: 14px;
+  border: 1px solid #ffffffb0;
+  background: linear-gradient(#e8362b, #9b1c14);
+  box-shadow: inset 0 1px 0 #ffffff55, inset 0 -6px 12px #0000004d, 0 0 14px #e8362b66;
+  font-family: var(--font-grotesk);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .black-hole__glow, .black-hole__ring, .light-streak { animation: none; }
 }

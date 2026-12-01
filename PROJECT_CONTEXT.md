@@ -37,8 +37,8 @@
 - shadcn (stil `base-nova`, `@base-ui/react`, lucide-react). Hittills finns bara `Button` i `src/components/ui/`.
 - Lint: oxlint (`npm run lint`). Alias `@` → `src`.
 - Skript: `npm run dev`, `npm run build`, `npm run preview`.
-- Nuläge: `src/App.jsx` är en svart sida med texten "Zorbit". Ingen spellogik, data eller routing än.
-- Typsnittet som är installerat är Geist Variable.
+- Nuläge: Startsidan är byggd i `src/pages/Home.jsx`. Det svarta hålet (`components/BlackHole.jsx`) och knappen (`components/HazardButton.jsx`) är helt i CSS (stilar i `index.css`); PNG-filerna i `src/assets/` används inte längre. Animationer ska bara röra `transform`/`opacity` av prestandaskäl. `App.jsx` renderar bara `Home`. Ingen spellogik, data eller routing än; nav-länkar och "Start flight" gör inget ännu (`onStart`-prop finns).
+- Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
 
 ## 5. Data och valuta
 *Planerat, inget av detta finns i koden än.*
@@ -80,7 +80,6 @@
 **Skillnader mellan bakgrund och repo**
 - Bakgrunden nämner React Native (Expo) som första idé; repot är en ren webbapp (React + Vite). Repot gäller.
 - Valutadetektion via `expo-localization` är inte aktuell med webbstacken.
-- Typsnitten Orbitron och Space Grotesk finns i designen men inte i koden (bara Geist Variable är installerat).
 - README är bara rubriken "Zorbit".
 
 **Namn**
