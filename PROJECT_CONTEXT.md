@@ -8,7 +8,7 @@
 - Namn i koden: **Zorbit** (se Öppna frågor om "Penny-Wise").
 
 ## 2. Spelregler och poäng
-- 3 föremål per dag, ett gissningsmoment per föremål.
+- 5 föremål per dag, ett gissningsmoment per föremål.
 - Poäng räknas på **procentuellt fel**, logaritmiskt tänkt (2x fel är lika illa oavsett prisnivå).
 - Poäng per nivå (provisoriskt): **10 / 40 / 70 / 100**.
 - Nivåer, från sämst till bäst: Utkanten → Ackretionsskivan → Händelsehorisonten → Singulariteten.
@@ -81,7 +81,6 @@
 - Bakgrunden nämner React Native (Expo) som första idé; repot är en ren webbapp (React + Vite). Repot gäller.
 - Valutadetektion via `expo-localization` är inte aktuell med webbstacken.
 - Typsnitten Orbitron och Space Grotesk finns i designen men inte i koden (bara Geist Variable är installerat).
-- `index.html` har fortfarande Vites mall: `<title>app</title>`, `lang="en"` och `package.json` heter `app`.
 - README är bara rubriken "Zorbit".
 
 **Namn**
