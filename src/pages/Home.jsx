@@ -1,15 +1,17 @@
 import { useState } from "react"
 import { CircleQuestionMark, Volume2, VolumeX } from "lucide-react"
 import BlackHole from "@/components/BlackHole"
+import Particles from "@/components/Particles"
 import HazardButton from "@/components/HazardButton"
 
 const NAV_ITEMS = ["Home", "Leaderboard", "Profile", "Settings"]
 
 export default function Home({ onStart }) {
   const [muted, setMuted] = useState(false)
+  const [hot, setHot] = useState(false) // true när man hovrar/fokuserar Start flight
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
+    <main data-hot={hot} className="home relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
       {/* Bakgrund: glöd bakom det svarta hålet */}
       <div
         aria-hidden
@@ -21,11 +23,9 @@ export default function Home({ onStart }) {
       />
 
       <BlackHole className="-z-20" />
+      <Particles className="pointer-events-none absolute inset-0 -z-[15] h-full w-full" />
 
-      {/* Linsad ljusstråle över mitten */}
       <div aria-hidden className="stars absolute inset-0 -z-[25]" />
-
-      <div aria-hidden className="light-streak absolute inset-x-0 top-1/2 -z-10 h-6 -translate-y-1/2" />
 
       {/* Navigation */}
       <header className="relative z-10 flex w-full items-start justify-between px-6 pt-6 sm:px-[7%]">
@@ -66,7 +66,13 @@ export default function Home({ onStart }) {
 
       {/* Start-knapp och fotnot */}
       <section className="relative z-10 mt-auto flex flex-col items-center gap-4 pb-8">
-        <HazardButton onClick={onStart}>Start flight</HazardButton>
+        <HazardButton
+          onClick={onStart}
+          onMouseEnter={() => setHot(true)}
+          onMouseLeave={() => setHot(false)}
+          onFocus={() => setHot(true)}
+          onBlur={() => setHot(false)}
+        >Start flight</HazardButton>
         <p className="text-sm text-indigo-300 sm:text-lg">3 items · 1 guess each · new round every day</p>
       </section>
     </main>
