@@ -2,16 +2,18 @@ import { useState } from "react"
 import { CircleQuestionMark, Volume2, VolumeX } from "lucide-react"
 import BlackHole from "@/components/BlackHole"
 import Particles from "@/components/Particles"
+import usePerformanceTier from "@/lib/usePerformanceTier"
 import HazardButton from "@/components/HazardButton"
 
 const NAV_ITEMS = ["Home", "Leaderboard", "Profile", "Settings"]
 
 export default function Home({ onStart }) {
   const [muted, setMuted] = useState(false)
+  const quality = usePerformanceTier() // "low" stänger av de dyra effekterna
   const [hot, setHot] = useState(false) // true när man hovrar/fokuserar Start flight
 
   return (
-    <main data-hot={hot} className="home relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
+    <main data-hot={hot} data-quality={quality} className="home relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
       {/* Bakgrund: glöd bakom det svarta hålet */}
       <div
         aria-hidden
@@ -23,7 +25,9 @@ export default function Home({ onStart }) {
       />
 
       <BlackHole className="-z-20" />
-      <Particles className="pointer-events-none absolute inset-0 -z-[15] h-full w-full" />
+      {quality === "high" && (
+        <Particles className="pointer-events-none absolute inset-0 -z-[15] h-full w-full" />
+      )}
 
       <div aria-hidden className="stars absolute inset-0 -z-[25]" />
 

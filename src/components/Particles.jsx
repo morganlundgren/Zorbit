@@ -5,10 +5,11 @@ import { useEffect, useRef } from "react"
 // är dold och ritas inte alls om användaren har "reduce motion".
 const TAU = Math.PI * 2
 const BOOST = 1.9 // hur mycket snabbare partiklarna går när knappen hovras
+const TRAIL = 0.05 // svansens längd i sekunder
 const BRIGHTNESS = 0.55 // 1 = full ljusstyrka, lägre = svagare partiklar
 const rand = (a, b) => a + Math.random() * (b - a)
 
-export default function Particles({ count = 110, boost = false, className = "" }) {
+export default function Particles({ count = 80, boost = false, className = "" }) {
   const ref = useRef(null)
   const boostRef = useRef(boost)
   useEffect(() => {
@@ -22,7 +23,7 @@ export default function Particles({ count = 110, boost = false, className = "" }
     let w, h, dpr, cx, cy, R, raf, last = 0, mul = 1
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      dpr = 1 // prickarna är små, hög upplösning ger ingen synlig vinst
       w = canvas.clientWidth
       h = canvas.clientHeight
       canvas.width = w * dpr
@@ -57,17 +58,19 @@ export default function Particles({ count = 110, boost = false, className = "" }
       const dt = rawDt * mul
       if (document.hidden || rawDt <= 0) return
 
-      // Låt gamla positioner blekna bort så att varje partikel får en kort svans
-      ctx.globalCompositeOperation = "destination-out"
-      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.5, rawDt * 8.4)})` // ~0.14 vid 60 fps
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      // Rensa hela ytan billigt (ingen blandning) och rita varje partikel som ett kort streck
+      ctx.globalCompositeOperation = "source-over"
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.globalCompositeOperation = "lighter"
+      ctx.lineCap = "round"
 
       for (const p of particles) {
         const near = Math.max(p.r / R, 0.04)
         // dras in snabbare ju närmare mitten, och virvlar snabbare runt
-        p.r -= p.speed * R * (0.1 + 0.25 * (1 - Math.min(near, 1))) * dt
-        p.a += Math.min(0.25 / Math.sqrt(near), 3.5) * dt
+        const vr = p.speed * R * (0.1 + 0.25 * (1 - Math.min(near, 1)))
+        const va = Math.min(0.25 / Math.sqrt(near), 3.5)
+        p.r -= vr * dt
+        p.a += va * dt
         p.age = Math.min(p.age + dt, 1)
         if (p.r < R * 0.015) {
           spawn(p, false)
@@ -75,10 +78,15 @@ export default function Particles({ count = 110, boost = false, className = "" }
         }
         const alpha = Math.min(1, near / 0.25) * p.age * BRIGHTNESS
         const size = p.size * dpr * (0.4 + 0.6 * Math.min(near / 0.5, 1))
-        ctx.fillStyle = `rgba(255, ${190 + 50 * near | 0}, ${120 + 80 * near | 0}, ${alpha})`
+        // Svansen: där partikeln var för TRAIL sekunder sedan (räknas ut, ingen historik behövs)
+        const tr = p.r + vr * TRAIL
+        const ta = p.a - va * TRAIL
+        ctx.strokeStyle = `rgba(255, ${(190 + 50 * near) | 0}, ${(120 + 80 * near) | 0}, ${alpha})`
+        ctx.lineWidth = size * 1.4
         ctx.beginPath()
-        ctx.arc(cx + p.r * Math.cos(p.a), cy + p.r * Math.sin(p.a), size, 0, TAU)
-        ctx.fill()
+        ctx.moveTo(cx + tr * Math.cos(ta), cy + tr * Math.sin(ta))
+        ctx.lineTo(cx + p.r * Math.cos(p.a), cy + p.r * Math.sin(p.a))
+        ctx.stroke()
       }
     }
 

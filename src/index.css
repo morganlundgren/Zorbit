@@ -160,8 +160,6 @@
   background: conic-gradient(from 0deg, #fff1c9, #ffb454, #e07a2f, #fff1c9, #ffd58a, #e07a2f, #fff1c9);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
-  animation: hole-spin 90s linear infinite;
-  will-change: transform;
 }
 .black-hole__core {
   background: #000;
@@ -207,9 +205,6 @@
 }
 @keyframes disk-flow {
   to { transform: translateX(-50%); }
-}
-@keyframes hole-spin {
-  to { transform: rotate(360deg); }
 }
 @keyframes hole-pulse {
   0%, 100% { opacity: 0.75; }
@@ -304,8 +299,20 @@
   opacity: 0;
 }
 
+/* Långsam dator (mätt i usePerformanceTier): stäng av det som komponeras om varje bildruta */
+.home[data-quality="low"] .black-hole__glow,
+.home[data-quality="low"] .black-hole__rim,
+.home[data-quality="low"] .black-hole__disk-flow,
+.home[data-quality="low"] .hazard-button,
+.home[data-quality="low"] .hazard-button::before,
+.home[data-quality="low"] .hazard-button__face::before {
+  animation: none !important;
+  will-change: auto;
+}
+.home[data-quality="low"] .black-hole__disk { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .black-hole__glow, .black-hole__rim, .black-hole__ring, .black-hole__disk-flow,
+  .black-hole__glow, .black-hole__rim, .black-hole__disk-flow,
   .hazard-button, .hazard-button::before,
   .hazard-button__face::before { animation: none !important; }
 }
