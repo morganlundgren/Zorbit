@@ -1,11 +1,17 @@
 import { useId } from "react"
 import BlackHole from "@/components/BlackHole"
+import Particles from "@/components/Particles"
+import { useSettings } from "@/lib/settings-context"
 
 // Omloppsbanornas radie, i hålets radier (hålet = 1). Banorna ligger alltid utanför hålet.
 const RING_RADII = [1.3, 2.1, 3]
 // Raketens avstånd: 0 = innersta banan (motorn nästan i hålet), 1 = yttersta banan.
 const ROCKET_MIN = 1.3
 const ROCKET_MAX = RING_RADII[RING_RADII.length - 1]
+// Partikelcanvasen är så många hålradier bred; partiklarna startar upp till 1,25 hålradier ut.
+const PARTICLE_SPAN = 2.6
+// Hålet är mycket mindre än på startsidan, så partikelantalet från inställningarna skalas ner.
+const PARTICLE_SCALE = 0.8
 
 // Raket som pekar uppåt (bort från hålet; hålet ligger "under" den i CSS).
 // Mörk siluett som lyses upp nerifrån av hålets varma glöd, samma färger som hålet.
@@ -72,11 +78,20 @@ function RocketShip() {
 export default function OrbitBackdrop({ distance = 0 }) {
   const clamped = Math.min(1, Math.max(0, distance))
   const rocketRadius = ROCKET_MIN + clamped * (ROCKET_MAX - ROCKET_MIN)
+  const { particleCount } = useSettings() // styrs av reglagen på inställningssidan
 
   return (
     <div aria-hidden className="orbit-anchor">
       <BlackHole />
-      <div className="light-streak orbit-streak" />
+      {particleCount > 0 && (
+        <Particles
+          count={Math.max(1, Math.round(particleCount * PARTICLE_SCALE))}
+          holeFraction={2 / PARTICLE_SPAN}
+          sizeScale={1.5}
+          trailScale={2.5}
+          className="orbit-particles"
+        />
+      )}
       <svg className="orbit-rings" viewBox="-100 -100 200 200">
         {/* viewBox: 100 enheter = 3 hålradier, så r = radie * 100 / 3 */}
         {RING_RADII.map((r) => (

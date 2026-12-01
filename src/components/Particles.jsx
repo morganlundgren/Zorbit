@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react"
 
-// Partiklar som spiralerar in mot singulariteten i mitten av skärmen.
+// Partiklar som spiralerar in mot singulariteten. Utan holeFraction fyller de hela skärmen och
+// hålet antas vara det stora startsidehålet. Med holeFraction (0–1) ligger hålet i mitten av canvasen och
+// dess radie är den andelen av canvasens halva sida, så att ett mindre hål kan få en egen canvas.
+// sizeScale och trailScale gör prickarna och svansarna större när hålet är litet (svansen räknas
+// annars i hålets radie och blir kort).
 // Ritas på en <canvas> (billigare än hundratals DOM-element). Pausas när fliken
 // är dold. Antalet (count) kan ändras medan den körs utan att partiklarna startar om.
 const TAU = Math.PI * 2
@@ -9,7 +13,7 @@ const TRAIL = 0.05 // svansens längd i sekunder
 const BRIGHTNESS = 0.55 // 1 = full ljusstyrka, lägre = svagare partiklar
 const rand = (a, b) => a + Math.random() * (b - a)
 
-export default function Particles({ count = 80, boost = false, className = "" }) {
+export default function Particles({ count = 80, boost = false, holeFraction, sizeScale = 1, trailScale = 1, className = "" }) {
   const countRef = useRef(count)
   useEffect(() => {
     countRef.current = count
@@ -33,8 +37,10 @@ export default function Particles({ count = 80, boost = false, className = "" })
       canvas.height = h * dpr
       cx = (w / 2) * dpr
       cy = (h / 2) * dpr
-      // samma storlek som hålet i CSS: max(94vw, 108vh) i diameter
-      R = (Math.max(0.94 * w, 1.08 * h) / 2) * dpr
+      // Utan holeFraction: samma storlek som startsidehålet i CSS, max(94vw, 108vh) i diameter
+      R = holeFraction
+        ? (Math.min(w, h) / 2) * holeFraction * dpr
+        : (Math.max(0.94 * w, 1.08 * h) / 2) * dpr
     }
 
     const spawn = (p, initial) => {
@@ -88,10 +94,10 @@ export default function Particles({ count = 80, boost = false, className = "" })
           continue
         }
         const alpha = Math.min(1, near / 0.25) * p.age * BRIGHTNESS
-        const size = p.size * dpr * (0.4 + 0.6 * Math.min(near / 0.5, 1))
+        const size = p.size * sizeScale * dpr * (0.4 + 0.6 * Math.min(near / 0.5, 1))
         // Svansen: där partikeln var för TRAIL sekunder sedan (räknas ut, ingen historik behövs)
-        const tr = p.r + vr * TRAIL
-        const ta = p.a - va * TRAIL
+        const tr = p.r + vr * TRAIL * trailScale
+        const ta = p.a - va * TRAIL * trailScale
         ctx.strokeStyle = `rgba(255, ${(190 + 50 * near) | 0}, ${(120 + 80 * near) | 0}, ${alpha})`
         ctx.lineWidth = size * 1.4
         ctx.beginPath()
@@ -107,7 +113,7 @@ export default function Particles({ count = 80, boost = false, className = "" })
       cancelAnimationFrame(raf)
       window.removeEventListener("resize", resize)
     }
-  }, [])
+  }, [holeFraction, sizeScale, trailScale])
 
   return <canvas ref={ref} aria-hidden className={className} />
 }
