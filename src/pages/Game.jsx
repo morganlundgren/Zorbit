@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Volume2, VolumeX } from "lucide-react"
+import Starfield from "@/components/Starfield"
 import OrbitBackdrop from "@/components/OrbitBackdrop"
 import QuestionRound from "@/components/QuestionRound"
 import { QUESTIONS } from "@/data/questions"
@@ -26,7 +27,7 @@ export default function Game({ muted, onToggleMute, onFinish }) {
 
   return (
     <main className="game-bg relative isolate flex min-h-screen flex-col overflow-hidden font-grotesk text-white">
-      <div aria-hidden className="stars absolute inset-0 -z-20" />
+      <Starfield className="absolute inset-0 -z-20" />
       <OrbitBackdrop />
 
       <header className="relative z-10 flex items-center justify-between px-6 pt-6 sm:px-[4%]">

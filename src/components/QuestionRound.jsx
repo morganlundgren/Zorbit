@@ -62,7 +62,7 @@ export default function QuestionRound({ question, timeLimit, isLast, onSubmit })
     <form onSubmit={handleSubmit} className="flex w-full max-w-xl flex-col gap-6">
       {/* Timer */}
       <div className="flex items-center gap-4" role="timer" aria-label={`${secondsLeft} seconds left`}>
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/12">
           <div
             className={`timer-bar timer-bar--${urgency} h-full origin-left rounded-full`}
             style={{ animationDuration: `${timeLimit}s` }}
@@ -70,7 +70,7 @@ export default function QuestionRound({ question, timeLimit, isLast, onSubmit })
         </div>
         <span
           className={`w-16 text-right font-orbitron text-2xl font-semibold tabular-nums ${
-            urgency === "danger" ? "text-red-400" : urgency === "warning" ? "text-amber-300" : "text-white"
+            urgency === "danger" ? "text-[#ff8a7a]" : urgency === "warning" ? "text-[#ffb454]" : "text-indigo-50"
           }`}
         >
           0:{String(secondsLeft).padStart(2, "0")}
@@ -78,14 +78,14 @@ export default function QuestionRound({ question, timeLimit, isLast, onSubmit })
       </div>
 
       {/* Frågekort */}
-      <section className="flex min-h-72 flex-col rounded-3xl border border-indigo-300/25 bg-[#1c1f52]/90 p-8 shadow-2xl backdrop-blur-sm sm:min-h-96 sm:p-10">
-        <h2 className="font-orbitron text-2xl font-bold text-pink-300 sm:text-4xl">{question.title}</h2>
+      <section className="panel flex min-h-72 flex-col p-8 sm:min-h-96 sm:p-10">
+        <h2 className="font-orbitron text-2xl font-bold text-[#ffd58a] sm:text-4xl">{question.title}</h2>
         <p className="mt-4 text-lg leading-relaxed text-indigo-50 sm:text-2xl">{question.question}</p>
-        <Icon aria-hidden className="mt-auto size-24 self-start pt-6 text-indigo-200/80 sm:size-32" strokeWidth={1.25} />
+        <Icon aria-hidden className="mt-auto size-24 self-start pt-6 text-indigo-200/60 sm:size-32" strokeWidth={1.25} />
       </section>
 
       {/* Gissning */}
-      <label className="flex items-center gap-4 rounded-3xl border border-indigo-300/20 bg-[#080a1f]/95 px-8 py-6 focus-within:border-sky-300/70">
+      <label className="panel panel--input flex items-center gap-4 px-8 py-6">
         <span className="shrink-0 text-lg text-indigo-200 sm:text-xl">Your guess:</span>
         <input
           autoFocus
@@ -94,9 +94,9 @@ export default function QuestionRound({ question, timeLimit, isLast, onSubmit })
           value={input}
           onChange={handleChange}
           placeholder="0"
-          className="min-w-0 flex-1 bg-transparent text-right font-orbitron text-3xl font-semibold text-sky-300 outline-none placeholder:text-indigo-300/40 sm:text-4xl"
+          className="min-w-0 flex-1 bg-transparent text-right font-orbitron text-3xl font-semibold text-[#ffd58a] outline-none placeholder:text-[#8b86a3] sm:text-4xl"
         />
-        <span className="shrink-0 font-orbitron text-2xl font-semibold text-sky-300 sm:text-3xl">{question.unit}</span>
+        <span className="shrink-0 font-orbitron text-2xl font-semibold text-[#ffd58a] sm:text-3xl">{question.unit}</span>
       </label>
 
       <HazardButton type="submit" disabled={!canSubmit} className="self-center sm:self-start">
