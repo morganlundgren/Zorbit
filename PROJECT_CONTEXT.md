@@ -1,0 +1,95 @@
+# Zorbit – projektkontext
+
+## 1. Kort sammanfattning
+- Gruppprojekt (kvalitetsprojekt) i en kurs vid Umeå universitet. Vi är en studentgrupp.
+- Daglig prisgissningsapp i stil med Krillion / Fermi-frågor.
+- Varje dag får spelaren 3 "super random" föremål och gissar priset på vart och ett.
+- Alla får samma runda samma dag. Resultatet kan delas och jämföras med kompisar.
+- Namn i koden: **Zorbit** (se Öppna frågor om "Penny-Wise").
+
+## 2. Spelregler och poäng
+- 3 föremål per dag, ett gissningsmoment per föremål.
+- Poäng räknas på **procentuellt fel**, logaritmiskt tänkt (2x fel är lika illa oavsett prisnivå).
+- Poäng per nivå (provisoriskt): **10 / 40 / 70 / 100**.
+- Nivåer, från sämst till bäst: Utkanten → Ackretionsskivan → Händelsehorisonten → Singulariteten.
+  Spaghettifiering har föreslagits som mellannivå.
+- Varje nivå har namn, färg och en kommentar från utomjordingen.
+- Poängen påverkas inte av vald valuta (bygger på procentuellt fel).
+
+## 3. Tema och design
+- **Rymdtema.** Spelaren är en utomjording som prissätter jordiska föremål.
+- En UFO-stråle lyfter upp föremålen ett i taget, sedan gissar man.
+- **Svart hål** som metafor för gissningens kvalitet: rätt pris är mitten, bättre gissning ger djupare nivå.
+- Typsnitt (design): Orbitron och Space Grotesk.
+- Startsidan: svart hål-hero med fotonring och glödande knapp.
+- Resultatsidan visar:
+  - nivå/planet med framsteg mot nästa
+  - poäng idag och streak
+  - tre gissningskort (din gissning, rätt pris, procentuellt fel, skala för lågt/rätt/för högt)
+  - knapparna Dela resultat, Topplista, Tillbaka till start
+- Figma-fil "LOFi": Start, Under game, Efter game, Play game, Post game. Rymdvarianter på sidan "Space tema".
+- MoSCoW-lista finns i FigJam.
+
+## 4. Teknik och arkitektur (verifierat mot repot)
+- **Webbapp**, inte React Native/Expo. Inga Expo-beroenden finns.
+- React 19 + Vite 8 (`@vitejs/plugin-react`), JavaScript (JSX, inte TypeScript).
+- Tailwind CSS 4 (`@tailwindcss/vite`) + `tw-animate-css`.
+- shadcn (stil `base-nova`, `@base-ui/react`, lucide-react). Hittills finns bara `Button` i `src/components/ui/`.
+- Lint: oxlint (`npm run lint`). Alias `@` → `src`.
+- Skript: `npm run dev`, `npm run build`, `npm run preview`.
+- Nuläge: `src/App.jsx` är en svart sida med texten "Zorbit". Ingen spellogik, data eller routing än.
+- Typsnittet som är installerat är Geist Variable.
+
+## 5. Data och valuta
+*Planerat, inget av detta finns i koden än.*
+- **Föremålsdata:** handskriven JSON-lista med föremål och priser, märkta med källa och årtal. Datumet används som slumpfrö så att alla får samma runda.
+- **Basvaluta:** rätt pris sparas i SEK eller EUR (ej avgjort).
+- **Visning:** priser visas och gissas i användarens valuta, omräknade med dagens kurs och avrundade till rimliga tal.
+- **Växelkurs:** hämtas en gång per dag och cachas (Frankfurter API, gratis, ingen nyckel).
+- **Land/valuta:** gissas via `navigator.languages` + `Intl.Locale`, eller via serverns landsheader (t.ex. Vercel/Cloudflare). Manuell valutaväljare som reserv.
+- Formatering med `Intl.NumberFormat`.
+
+## 6. Beslutat vs. föreslaget vs. avvisat
+**Beslutat**
+- Daglig runda med 3 föremål, samma för alla.
+- Rymdtema med utomjording och svart hål-nivåer.
+- Poäng på procentuellt fel.
+- Webbstack enligt repot (React, Vite, Tailwind, shadcn).
+
+**Föreslaget / ej slutgiltigt**
+- Poängvärden 10/40/70/100 (provisoriska).
+- Visning per fråga: åtta alternativ (signalstyrka, scannerskärpa, stjärnstyrka, stråle, dockning, skala/våg, gummiband på tallinje, avkodning). Rekommendation: skala med stjärnglöd.
+- Delbart resultatkort (konstellation av dagens tre stjärnor).
+- Streak som omloppsbana eller stjärnkarta.
+- Utomjordingens ansikte som reagerar på gissningen.
+- Ljud/haptik.
+- Pixelart-version av svarta hålet som lättare alternativ.
+- Extra rundtyp "hitta något mitt emellan två referenspunkter" (möjligt senare).
+
+**Avvisat**
+- Tung shader-variant ("ray-marching") av svarta hålet – för tung.
+- Krillions "djupare/längre bort"-känsla i visningen per fråga.
+
+## 7. Så jobbar vi
+- Utforska gärna många förslag först ("fler förslag"), välj sedan. Beslut bekräftas uttryckligen.
+- Lofi först: tydlig struktur går före polish.
+- Gruppen delar Figma-filen och projektet.
+- Git: varje session jobbar på en egen `session/`-branch som skapas vid start. `/avsluta` committar, pushar, mergar till main, löser konflikter och tar bort branchen. Se [CLAUDE.md](CLAUDE.md).
+
+## 8. Öppna frågor
+**Skillnader mellan bakgrund och repo**
+- Bakgrunden nämner React Native (Expo) som första idé; repot är en ren webbapp (React + Vite). Repot gäller.
+- Valutadetektion via `expo-localization` är inte aktuell med webbstacken.
+- Typsnitten Orbitron och Space Grotesk finns i designen men inte i koden (bara Geist Variable är installerat).
+- `index.html` har fortfarande Vites mall: `<title>app</title>`, `lang="en"` och `package.json` heter `app`.
+- README är bara rubriken "Zorbit".
+
+**Namn**
+- Koden använder "Zorbit". "Penny-Wise" förekommer inte i repot. Är Zorbit det slutgiltiga namnet?
+
+**Produkt**
+- Visningen per fråga: vilket av de åtta alternativen väljs?
+- Slutgiltiga poängvärden och nivågränser (procentuellt fel per nivå)? Finns "Spaghettifiering" med?
+- Basvaluta: SEK eller EUR?
+- Backend/hosting? Delning, topplista och streak kräver sannolikt lagring; inget är valt.
+- Vad ska "Topplista" jämföra (vänner, alla)? Behövs konton?
