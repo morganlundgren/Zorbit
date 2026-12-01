@@ -3,12 +3,13 @@
 ## 1. Kort sammanfattning
 - Gruppprojekt (kvalitetsprojekt) i en kurs vid Umeå universitet. Vi är en studentgrupp.
 - Daglig prisgissningsapp i stil med Krillion / Fermi-frågor.
-- Varje dag får spelaren 3 "super random" föremål och gissar priset på vart och ett.
+- Varje dag får spelaren 5 "super random" frågor och gissar ett värde på var och en (spelsidans design visar Fermi-frågor med enhet, t.ex. vikt i kg, inte bara priser).
 - Alla får samma runda samma dag. Resultatet kan delas och jämföras med kompisar.
 - Namn i koden: **Zorbit** (se Öppna frågor om "Penny-Wise").
 
 ## 2. Spelregler och poäng
-- 5 föremål per dag, ett gissningsmoment per föremål.
+- 5 frågor per runda, en gissning per fråga.
+- 30 sekunder per fråga. Man går vidare när man svarar eller när tiden tar slut; det som står i fältet skickas då in (tomt = obesvarad).
 - Poäng räknas på **procentuellt fel**, logaritmiskt tänkt (2x fel är lika illa oavsett prisnivå).
 - Poäng per nivå (provisoriskt): **10 / 40 / 70 / 100**.
 - Nivåer, från sämst till bäst: Utkanten → Ackretionsskivan → Händelsehorisonten → Singulariteten.
@@ -37,7 +38,12 @@
 - shadcn (stil `base-nova`, `@base-ui/react`, lucide-react). Hittills finns bara `Button` i `src/components/ui/`.
 - Lint: oxlint (`npm run lint`). Alias `@` → `src`.
 - Skript: `npm run dev`, `npm run build`, `npm run preview`.
-- Nuläge: Startsidan är byggd i `src/pages/Home.jsx`. Det svarta hålet (`components/BlackHole.jsx`) och knappen (`components/HazardButton.jsx`) är helt i CSS (stilar i `index.css`); PNG-filerna i `src/assets/` används inte längre. Animationer ska bara röra `transform`/`opacity` av prestandaskäl. `App.jsx` renderar bara `Home`. Ingen spellogik, data eller routing än; nav-länkar och "Start flight" gör inget ännu (`onStart`-prop finns).
+- Nuläge:
+  - Startsidan är byggd i `src/pages/Home.jsx`. Det svarta hålet (`components/BlackHole.jsx`) och knappen (`components/HazardButton.jsx`) är helt i CSS (stilar i `index.css`); PNG-filerna i `src/assets/` används inte längre. Animationer ska bara röra `transform`/`opacity` av prestandaskäl. Nav-länkarna gör inget ännu.
+  - Skärmväxling i `App.jsx` med state (`home` → `game` → `summary`), ingen router. Ljud av/på-state ligger i `App` och delas av sidorna (inget ljud finns än).
+  - Spelsidan `src/pages/Game.jsx`: en fråga i taget via `components/QuestionRound.jsx` (timer, frågekort, gissningsfält, "Next item"). Bakgrunden `components/OrbitBackdrop.jsx` visar ett mindre svart hål nere till höger med tre streckade omloppsbanor utanför hålet och en SVG-raket som kretsar precis vid hålets kant ("håller på att åka in"). Propen `distance` (0–1) flyttar ut raketen mot yttersta banan; tanken är att bra gissningar senare ska ta den längre ut. Den är inte kopplad till gissningarna än.
+  - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar. Samma ordning varje gång (ingen dagsslump än).
+  - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm (gissning mot svar). Poäng, nivåer och den riktiga resultatsidan saknas.
 - Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
 
 ## 5. Data och valuta
@@ -51,7 +57,7 @@
 
 ## 6. Beslutat vs. föreslaget vs. avvisat
 **Beslutat**
-- Daglig runda med 3 föremål, samma för alla.
+- Daglig runda med 5 frågor, samma för alla. 30 sekunder per fråga.
 - Rymdtema med utomjording och svart hål-nivåer.
 - Poäng på procentuellt fel.
 - Webbstack enligt repot (React, Vite, Tailwind, shadcn).

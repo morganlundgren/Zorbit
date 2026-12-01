@@ -225,3 +225,111 @@
 @media (prefers-reduced-motion: reduce) {
   .black-hole__glow, .black-hole__ring, .light-streak { animation: none; }
 }
+
+/* ---------- Spelsidan ---------- */
+.game-bg {
+  background:
+    radial-gradient(circle at 84% 78%, #3a1d0c66 0%, transparent 28%),
+    radial-gradient(ellipse at 20% 0%, #10163a 0%, transparent 60%),
+    linear-gradient(180deg, #03040c 0%, #060918 55%, #0a0f26 100%);
+}
+
+/* Ankarpunkt (0×0) i hålets mittpunkt; allt inuti centreras här.
+   --hole-d är hålets diameter, allt annat (banor, raket) skalas efter den. */
+.orbit-anchor {
+  --hole-d: clamp(180px, 24vw, 440px);
+  position: absolute;
+  left: 84%;
+  top: 78%;
+  width: 0;
+  height: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+.orbit-anchor .black-hole {
+  --d: var(--hole-d);
+  left: 0;
+  top: 0;
+}
+.orbit-anchor .black-hole__glow {
+  box-shadow: 0 0 18px 2px #ffb454, 0 0 50px 10px #e07a2f, 0 0 120px 30px #a4521f55;
+}
+.orbit-streak {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hole-d) * 2.6);
+  height: 10px;
+  translate: -50% -50%;
+}
+.orbit-rings {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hole-d) * 3);
+  height: calc(var(--hole-d) * 3);
+  translate: -50% -50%;
+  overflow: visible;
+}
+.orbit-rings circle {
+  fill: none;
+  stroke: #ffffffb0;
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Raketen: .orbit-spin roterar runt hålet, .orbit-arm flyttar ut raketen till radien
+   --orbit-r (i hålradier). Bara transform används, och radien animeras mjukt vid ändring. */
+.orbit-spin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: orbit-spin 40s linear infinite;
+  will-change: transform;
+}
+.orbit-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(calc(var(--hole-d) / -2 * var(--orbit-r)));
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.orbit-rocket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(26px, calc(var(--hole-d) * 0.11), 46px);
+  translate: -50% -50%;
+  rotate: 90deg; /* nosen åt höger = färdriktningen medurs */
+  filter: drop-shadow(0 0 6px #ffb45488);
+  overflow: visible;
+}
+.orbit-rocket__flame {
+  transform-origin: 0 18px;
+  animation: flame-flicker 0.18s ease-in-out infinite alternate;
+}
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes flame-flicker {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.1); }
+}
+
+/* Tidsstapel: krymper från full till tom med transform */
+.timer-bar {
+  animation: timer-drain linear forwards;
+  transition: background-color 300ms;
+}
+.timer-bar--calm { background-color: #7dd3fc; }
+.timer-bar--warning { background-color: #fcd34d; }
+.timer-bar--danger { background-color: #f87171; }
+@keyframes timer-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-spin, .orbit-rocket__flame { animation: none; }
+}

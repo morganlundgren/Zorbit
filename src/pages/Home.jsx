@@ -1,13 +1,10 @@
-import { useState } from "react"
 import { CircleQuestionMark, Volume2, VolumeX } from "lucide-react"
 import BlackHole from "@/components/BlackHole"
 import HazardButton from "@/components/HazardButton"
 
 const NAV_ITEMS = ["Home", "Leaderboard", "Profile", "Settings"]
 
-export default function Home({ onStart }) {
-  const [muted, setMuted] = useState(false)
-
+export default function Home({ muted, onToggleMute, onStart }) {
   return (
     <main className="relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
       {/* Bakgrund: glöd bakom det svarta hålet */}
@@ -45,7 +42,7 @@ export default function Home({ onStart }) {
           <button
             type="button"
             aria-label={muted ? "Turn sound on" : "Turn sound off"}
-            onClick={() => setMuted((m) => !m)}
+            onClick={onToggleMute}
             className="transition-colors hover:text-white"
           >
             {muted ? <VolumeX className="size-9" /> : <Volume2 className="size-9" />}
@@ -60,14 +57,14 @@ export default function Home({ onStart }) {
       <section className="relative z-10 mt-2 flex flex-col items-center px-6 text-center">
         <h1 className="font-orbitron text-6xl font-bold tracking-wide text-indigo-50 sm:text-8xl">Zorbit</h1>
         <p className="mt-8 max-w-xl text-base uppercase tracking-wide text-indigo-300 sm:text-xl">
-          Guess the weight of three items and collect points to escape the black hole
+          Guess five quantities and collect points to escape the black hole
         </p>
       </section>
 
       {/* Start-knapp och fotnot */}
       <section className="relative z-10 mt-auto flex flex-col items-center gap-4 pb-8">
         <HazardButton onClick={onStart}>Start flight</HazardButton>
-        <p className="text-sm text-indigo-300 sm:text-lg">3 items · 1 guess each · new round every day</p>
+        <p className="text-sm text-indigo-300 sm:text-lg">5 items · 30 seconds each · new round every day</p>
       </section>
     </main>
   )
