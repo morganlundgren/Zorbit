@@ -348,6 +348,7 @@
    --hole-d är hålets diameter, allt annat (banor, raket) skalas efter den. */
 .orbit-anchor {
   --hole-d: clamp(180px, 24vw, 440px);
+  --ship-w: clamp(40px, calc(var(--hole-d) * 0.16), 72px); /* skeppets bredd; höjden följer bilden */
   position: absolute;
   left: 84%;
   top: 78%;
@@ -426,7 +427,7 @@
   top: 0;
   width: clamp(40px, calc(var(--hole-d) * 0.2), 84px);
   height: clamp(40px, calc(var(--hole-d) * 0.2), 84px);
-  translate: -50% calc(clamp(34px, calc(var(--hole-d) * 0.15), 64px) * 0.75 - 50%);
+  translate: -50% calc(var(--ship-w) * 0.8 - 50%);
   border-radius: 50%;
   background: radial-gradient(closest-side, #fff1c9, #ffb454aa 45%, transparent);
   opacity: 0;
@@ -464,15 +465,28 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(34px, calc(var(--hole-d) * 0.15), 64px);
-  height: auto;
+  width: var(--ship-w);
   translate: -50% -50%;
-  overflow: visible;
   animation: rocket-strain calc(2.4s / var(--fx-speed)) ease-in-out infinite;
   will-change: transform;
 }
+/* Varmt kantljus från hålet nedanför (skuggan följer PNG:ns kontur) */
+.orbit-rocket__ship {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 3px 5px #ffb45466) drop-shadow(0 0 1px #ffd58acc);
+}
+/* Motorlågan sticker ut under skeppet, mot hålet */
 .orbit-rocket__flame {
-  transform-origin: 0 26px;
+  position: absolute;
+  left: 50%;
+  top: 82%;
+  width: 56%;
+  translate: -50% 0;
+  overflow: visible;
+  transform-origin: 50% 0;
   animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite alternate;
 }
 @keyframes rocket-strain {

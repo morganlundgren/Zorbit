@@ -1,4 +1,5 @@
 import { useId } from "react"
+import shipImage from "@/assets/ship.png"
 import BlackHole from "@/components/BlackHole"
 import { MAX_TOTAL, ZONES } from "@/lib/scoring"
 import Particles from "@/components/Particles"
@@ -21,62 +22,34 @@ const PARTICLE_SPAN = 2.6
 // Hålet är mycket mindre än på startsidan, så partikelantalet från inställningarna skalas ner.
 const PARTICLE_SCALE = 0.8
 
-// Raket som pekar uppåt (bort från hålet; hålet ligger "under" den i CSS).
-// Mörk siluett som lyses upp nerifrån av hålets varma glöd, samma färger som hålet.
-const HULL = "#17151d"
-const HULL_EDGE = "#2c2834"
-const BODY = "M0 -44 C8 -33 10 -15 10 8 L8 22 H-8 L-10 8 C-10 -15 -8 -33 0 -44 Z"
-const FIN_L = "M-9 0 C-15 6 -19 16 -19 30 L-13 26 L-8 20 Z"
-const FIN_R = "M9 0 C15 6 19 16 19 30 L13 26 L8 20 Z"
-
+// Skeppet är en PNG (src/assets/ship.png) som pekar uppåt, bort från hålet. Motorlågan är en liten SVG
+// som ligger bakom och sticker ut under skeppet; det varma kantljuset från hålet läggs på med en
+// CSS-skugga (se ".orbit-rocket__ship" i index.css).
 function RocketShip() {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "")
-  const rim = `${id}-rim`
   const plume = `${id}-plume`
   const halo = `${id}-halo`
 
   return (
-    <svg className="orbit-rocket" viewBox="-24 -48 48 96">
-      <defs>
-        {/* Kantljus: osynligt upptill, varmt nertill där hålet lyser */}
-        <linearGradient id={rim} x1="0" y1="-44" x2="0" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffd58a" stopOpacity="0.25" />
-          <stop offset="0.5" stopColor="#ffb454" stopOpacity="0.7" />
-          <stop offset="1" stopColor="#ffd58a" stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id={plume} x1="0" y1="24" x2="0" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#fff6e0" />
-          <stop offset="0.35" stopColor="#ffd58a" />
-          <stop offset="0.75" stopColor="#e07a2f" stopOpacity="0.7" />
-          <stop offset="1" stopColor="#e07a2f" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id={halo}>
-          <stop offset="0" stopColor="#ffb454" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#ffb454" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* Motorlåga */}
-      <g className="orbit-rocket__flame">
-        <circle cy="28" r="11" fill={`url(#${halo})`} />
-        <path d="M-5 24 C-4.5 32 -1.5 40 0 48 C1.5 40 4.5 32 5 24 Z" fill={`url(#${plume})`} />
-      </g>
-
-      {/* Fenor och skrov i siluett med varmt kantljus */}
-      <g stroke={`url(#${rim})`} strokeWidth="1.4" strokeLinejoin="round">
-        <path d={FIN_L} fill={HULL} />
-        <path d={FIN_R} fill={HULL} />
-        <path d="M-5.5 21 L-6.5 25.5 H6.5 L5.5 21 Z" fill={HULL} />
-        <path d={BODY} fill={HULL} />
-      </g>
-      {/* Svag ljusare sida och skarvar, så att formen läses utan kontur */}
-      <path d="M0 -44 C-8 -33 -10 -15 -10 8 L-8 22 H-3 L-4 8 C-4 -15 -3 -33 0 -44 Z" fill={HULL_EDGE} />
-      <path d="M-9.4 -26 H9.4 M-10 12 H10" stroke="#ffffff" strokeOpacity="0.08" strokeWidth="0.8" />
-
-      {/* Upplyst fönster */}
-      <circle cy="-12" r="3.6" fill="#0c0b11" stroke="#ffb454" strokeOpacity="0.55" strokeWidth="0.9" />
-      <circle cy="-12" r="2.2" fill="#ffd58a" opacity="0.85" />
-    </svg>
+    <div className="orbit-rocket">
+      <svg className="orbit-rocket__flame" viewBox="-12 0 24 44">
+        <defs>
+          <linearGradient id={plume} x1="0" y1="0" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fff6e0" />
+            <stop offset="0.35" stopColor="#ffd58a" />
+            <stop offset="0.75" stopColor="#e07a2f" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#e07a2f" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={halo}>
+            <stop offset="0" stopColor="#ffb454" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#ffb454" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cy="4" r="11" fill={`url(#${halo})`} />
+        <path d="M-5 0 C-4.5 8 -1.5 16 0 24 C1.5 16 4.5 8 5 0 Z" fill={`url(#${plume})`} />
+      </svg>
+      <img className="orbit-rocket__ship" src={shipImage} alt="" draggable={false} />
+    </div>
   )
 }
 
