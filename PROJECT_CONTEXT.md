@@ -10,17 +10,16 @@
 ## 2. Spelregler och poäng
 - 5 frågor per runda, en gissning per fråga.
 - 30 sekunder per fråga. Man går vidare när man svarar eller när tiden tar slut; det som står i fältet skickas då in (tomt = obesvarad).
-- Poäng räknas på **procentuellt fel**, logaritmiskt tänkt (2x fel är lika illa oavsett prisnivå).
-- Poäng per nivå (provisoriskt): **10 / 40 / 70 / 100**.
-- Nivåer, från sämst till bäst: Utkanten → Ackretionsskivan → Händelsehorisonten → Singulariteten.
-  Spaghettifiering har föreslagits som mellannivå.
-- Varje nivå har namn, färg och en kommentar från utomjordingen.
+- Poäng per fråga 0–100, glidande på logaritmiskt fel: `round(100 × max(0, 1 − |log10(gissning/svar)|))`. Exakt = 100, 2× eller ½× fel ≈ 70, 10× fel = 0, inget svar = 0. Max 500 per runda. Kod: `src/lib/scoring.js`.
+- **Längre bort från hålet = bättre** (beslut 2026-12-01, ersätter den tidigare metaforen där djupare in var bättre). Totalpoängen avgör hur långt raketen kommer.
+- Zoner efter totalpoäng, inifrån och ut (namn på engelska i UI, förslag): Event Horizon (0) → Accretion Disk (100) → Outer Rim (200) → Deep Space (300) → Free Space (400). Varje zon har en kort kommentar från utomjordingen (platshållare).
+- Efter varje fråga visas ett avslöjande (rätt svar, gissning, poäng, ev. ny zon) medan raketen flyttar ut. Spelaren går vidare själv med "Next item" (ingen automatisk övergång, WCAG 2.2.1).
 - Poängen påverkas inte av vald valuta (bygger på procentuellt fel).
 
 ## 3. Tema och design
 - **Rymdtema.** Spelaren är en utomjording som prissätter jordiska föremål.
 - En UFO-stråle lyfter upp föremålen ett i taget, sedan gissar man.
-- **Svart hål** som metafor för gissningens kvalitet: rätt pris är mitten, bättre gissning ger djupare nivå.
+- **Svart hål** som metafor: raketen håller på att dras in, och bra gissningar tar den längre bort från hålet.
 - Typsnitt (design): Orbitron och Space Grotesk.
 - Startsidan: svart hål-hero med fotonring och glödande knapp.
 - Resultatsidan visar:
@@ -44,7 +43,9 @@
   - Spelsidan `src/pages/Game.jsx`: en fråga i taget via `components/QuestionRound.jsx` (timer, frågekort, gissningsfält, "Next item"). Bakgrunden `components/OrbitBackdrop.jsx` visar ett mindre svart hål nere till höger (samma `BlackHole` som startsidan, så det följer reglagen på inställningssidan; partiklarna ligger på en egen canvas runt hålet via `Particles` med `holeFraction`, `sizeScale` och `trailScale`, antalet skalas till 80 % av reglaget) med tre streckade omloppsbanor utanför hålet och en SVG-raket (mörk siluett med varmt kantljus från hålet) som står still på innersta banan uppe till vänster om hålet med motorn mot hålet och skakar lätt ("håller på att åka in"). Raketen kretsar inte. Propen `distance` (0–1) flyttar ut raketen mot yttersta banan; tanken är att bra gissningar senare ska ta den längre ut. Den är inte kopplad till gissningarna än. Bakgrunden (`.game-bg`) är nästan svart med svaga nebulosor och vinjett, plus ett statiskt stjärnfält på canvas (`components/Starfield.jsx`, fast slumpfrö). Används även av slutskärmen.
   - Rutorna på spelsidan använder klassen `.panel` (nästan svart glas med tunn bärnstenskant) så att de matchar hålets färger. Text: rubrik `#ffd58a`, brödtext indigo-50, etiketter indigo-200; alla AAA-kontrast.
   - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar. Samma ordning varje gång (ingen dagsslump än).
-  - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm (gissning mot svar). Poäng, nivåer och den riktiga resultatsidan saknas.
+  - Poäng och avslöjande: `Game.jsx` har faserna `question` → `reveal` per fråga. `components/RevealCard.jsx` visar rätt svar, gissning, poäng och ny zon; en dold `aria-live`-text läser upp resultatet. Rubrikraden visar totalpoängen. Frågekortets knapp heter "Submit guess".
+  - Kamerazoom i `OrbitBackdrop.jsx`: `distance` = totalpoäng / 500. Raketens "världsradie" går 1,3 → 11 hålradier medan scenen (hål, partiklar, banor i `.orbit-scene`) skalas ner (zoom ≈ 1 → 0,27), så raketen på skärmen bara flyttar 1,3 → 3 hålradier och alltid syns. Banorna är zongränserna. Kort motoreffekt (`.orbit-boost`) vid varje förflyttning. Med rörelse av (inställningen eller "minska rörelse") hoppar allt direkt.
+  - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm: totalpoäng, uppnådd zon och poäng per fråga. Den riktiga resultatsidan (Figma "Post game") saknas.
   - **Inställningssida** `src/pages/Settings.jsx` med fyra reglage (0–100 %): Particles, Blinking lights, Motion, Glow, förvalen Low/Medium/High, Reset och en brytare för automatisk prestanda. Värdena hanteras av `components/SettingsProvider.jsx` (kontext i `lib/settings-context.js`), sparas i `localStorage` (`zorbit.settings.v1`, bara när användaren ändrar något) och sätts som CSS-variabler `--fx-pulse`, `--fx-motion`, `--fx-glow` (se början av hålets CSS i `index.css`). Partikelantalet skickas som prop till `Particles`. Utan sparade val gäller OS-inställningen "minska rörelse": då startar partiklar, blinkande ljus och rörelse på 0 %. Rörelse 0 % pausar animationerna via `data-fx-motion="off"` på `<html>`. Pulsen skalas i keyframes (vid 0 % står ljuset still på ett mittvärde); nya animationer som blinkar eller rör sig bör använda variablerna.
 - Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
 
@@ -60,12 +61,11 @@
 ## 6. Beslutat vs. föreslaget vs. avvisat
 **Beslutat**
 - Daglig runda med 5 frågor, samma för alla. 30 sekunder per fråga.
-- Rymdtema med utomjording och svart hål-nivåer.
-- Poäng på procentuellt fel.
+- Rymdtema med utomjording och svart hål; längre bort från hålet = bättre.
+- Glidande poäng 0–100 per fråga på logaritmiskt fel, zoner efter totalpoäng, avslöjande efter varje fråga, kamerazoom ut från hålet.
 - Webbstack enligt repot (React, Vite, Tailwind, shadcn).
 
 **Föreslaget / ej slutgiltigt**
-- Poängvärden 10/40/70/100 (provisoriska).
 - Visning per fråga: åtta alternativ (signalstyrka, scannerskärpa, stjärnstyrka, stråle, dockning, skala/våg, gummiband på tallinje, avkodning). Rekommendation: skala med stjärnglöd.
 - Delbart resultatkort (konstellation av dagens tre stjärnor).
 - Streak som omloppsbana eller stjärnkarta.
@@ -95,7 +95,7 @@
 
 **Produkt**
 - Visningen per fråga: vilket av de åtta alternativen väljs?
-- Slutgiltiga poängvärden och nivågränser (procentuellt fel per nivå)? Finns "Spaghettifiering" med?
+- Zonnamn och utomjordingens kommentarer är förslag. Ska zonerna heta något annat (t.ex. Spaghettifiering)?
 - Basvaluta: SEK eller EUR?
 - Backend/hosting? Delning, topplista och streak kräver sannolikt lagring; inget är valt.
 - Vad ska "Topplista" jämföra (vänner, alla)? Behövs konton?

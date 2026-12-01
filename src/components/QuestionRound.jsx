@@ -11,7 +11,7 @@ function parseGuess(text) {
 
 // En fråga med nedräkning. Monteras om (via key) för varje ny fråga så att state nollställs.
 // När tiden tar slut skickas det som står i fältet in (null om det är tomt).
-export default function QuestionRound({ question, timeLimit, isLast, onSubmit }) {
+export default function QuestionRound({ question, timeLimit, onSubmit }) {
   const [input, setInput] = useState("")
   const [secondsLeft, setSecondsLeft] = useState(timeLimit)
   const inputRef = useRef(input)
@@ -100,7 +100,7 @@ export default function QuestionRound({ question, timeLimit, isLast, onSubmit })
       </label>
 
       <HazardButton type="submit" disabled={!canSubmit} className="self-center sm:self-start">
-        {isLast ? "See results" : "Next item"}
+        Submit guess
       </HazardButton>
     </form>
   )
