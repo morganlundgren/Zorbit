@@ -12,10 +12,29 @@ const TIME_LIMIT = 30
 
 // Spelsidan: varje fråga har två faser. "question" = gissa med timer, "reveal" = rätt svar
 // och poäng medan raketen flyttar ut. När alla är klara anropas onFinish med svaren.
-export default function Game({ muted, onToggleMute, onFinish }) {
+export default function Game({ muted, onToggleMute, onFinish, initialGameState, onGameStateChange, }) {
+  /*
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState([])
   const [phase, setPhase] = useState("question")
+  */
+  const [index, setIndex] = useState(
+    initialGameState?.question_index ?? 0
+  )
+
+  const [answers, setAnswers] = useState(
+    initialGameState?.answers ?? []
+  )
+
+  const [phase, setPhase] = useState(
+    initialGameState?.phase ?? "question"
+  )
+  console.log("Restored game state:", {
+    index,
+    answers,
+    phase,
+  })
+
 
   const question = QUESTIONS[index]
   const isLast = index === QUESTIONS.length - 1
@@ -25,18 +44,53 @@ export default function Game({ muted, onToggleMute, onFinish }) {
   const reachedNewZone = latest !== null && zoneFor(total - latest.score) !== zone
 
   function handleSubmit(guess) {
-    setAnswers([...answers, { question, guess, score: scoreGuess(guess, question.answer) }])
+    const updatedAnswers = [...answers, {
+      question, guess, score: scoreGuess(guess, question.answer),
+    }
+    ]
+    setAnswers(updatedAnswers)
     setPhase("reveal")
+
+    onGameStateChange?.({
+      question_index: index,
+      answers: updatedAnswers,
+      phase: "reveal",
+    })
   }
+  /*
+      setAnswers([...answers, { question, guess, score: scoreGuess(guess, question.answer) }])
+      setPhase("reveal")
+    }
+      */
+
 
   function handleNext() {
     if (isLast) {
       onFinish(answers)
     } else {
-      setIndex(index + 1)
+      const nextIndex = index + 1
+
+      setIndex(nextIndex)
       setPhase("question")
+
+      onGameStateChange?.({
+        question_index: nextIndex,
+        answers,
+        phase: "question",
+      })
     }
   }
+
+  /*
+function handleNext() {
+  if (isLast) {
+    onFinish(answers)
+  } else {
+    setIndex(index + 1)
+    setPhase("question")
+  }
+}
+  */
 
   return (
     <main className="game-bg relative isolate flex min-h-screen flex-col overflow-hidden font-grotesk text-white">
@@ -67,7 +121,7 @@ export default function Game({ muted, onToggleMute, onFinish }) {
       <p aria-live="polite" className="sr-only">
         {latest &&
           `Correct answer ${formatAmount(question.answer, question.unit)}. You scored ${latest.score} points. ` +
-            `Total ${total} points, ${zone.name}.`}
+          `Total ${total} points, ${zone.name}.`}
       </p>
 
       <div className="relative z-10 flex flex-1 items-start px-6 py-8 sm:px-[4%]">
