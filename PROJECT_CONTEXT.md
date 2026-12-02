@@ -49,14 +49,20 @@
   - **Inställningssida** `src/pages/Settings.jsx` med fyra reglage (0–100 %): Particles, Blinking lights, Motion, Glow, förvalen Low/Medium/High, Reset och en brytare för automatisk prestanda. Värdena hanteras av `components/SettingsProvider.jsx` (kontext i `lib/settings-context.js`), sparas i `localStorage` (`zorbit.settings.v1`, bara när användaren ändrar något) och sätts som CSS-variabler `--fx-pulse`, `--fx-motion`, `--fx-glow` (se början av hålets CSS i `index.css`). Partikelantalet skickas som prop till `Particles`. Utan sparade val gäller OS-inställningen "minska rörelse": då startar partiklar, blinkande ljus och rörelse på 0 %. Rörelse 0 % pausar animationerna via `data-fx-motion="off"` på `<html>`. Pulsen skalas i keyframes (vid 0 % står ljuset still på ett mittvärde); nya animationer som blinkar eller rör sig bör använda variablerna.
 - Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
 
-## 5. Data och valuta
-*Planerat, inget av detta finns i koden än.*
-- **Föremålsdata:** handskriven JSON-lista med föremål och priser, märkta med källa och årtal. Datumet används som slumpfrö så att alla får samma runda.
-- **Basvaluta:** rätt pris sparas i SEK eller EUR (ej avgjort).
-- **Visning:** priser visas och gissas i användarens valuta, omräknade med dagens kurs och avrundade till rimliga tal.
-- **Växelkurs:** hämtas en gång per dag och cachas (Frankfurter API, gratis, ingen nyckel).
-- **Land/valuta:** gissas via `navigator.languages` + `Intl.Locale`, eller via serverns landsheader (t.ex. Vercel/Cloudflare). Manuell valutaväljare som reserv.
-- Formatering med `Intl.NumberFormat`.
+## 5. Data och backend (Supabase)
+*Beslutat 2026-12-02: Supabase är backend. Paketet `@supabase/supabase-js` och klienten `src/lib/supabase.js` finns; den är inte kopplad till spelet än (frågorna kommer fortfarande från `src/data/questions.js`). Valuta/pris är inte längre aktuellt eftersom alla frågor handlar om vikt.*
+- **Nycklar:** `.env.local` (eller `.env`, ignoreras av git) med `VITE_SUPABASE_URL` och `VITE_SUPABASE_ANON_KEY` (publika nyckeln). Mall i `.env.example`. Aldrig secret-/service_role-nyckel i `VITE_`-variabler. Vid hosting måste variablerna läggas in i hostens miljöinställningar.
+- **Inloggning:** Supabase anonym inloggning (`signInAnonymously`), inga konton krävs. Måste slås på i Supabase.
+- **Tabeller (planerade):**
+  - `profiles` (1:1 med `auth.users`, skapas av trigger).
+  - `questions` (prompt, `answer_value`, `unit` mg/g/kg/ton, `image_path`, `alt_text`, `fun_fact`, `active`). Fast enhet per fråga, ingen omräkning till basenhet.
+  - `daily_rounds` (datum, position 1–5, fråga). Gör historiken stabil i stället för datum som slumpfrö.
+  - `guesses` (en rad per användare och fråga, `guess_value`, `score`).
+  - `daily_results` (totalpoäng per användare och dag; underlag för normalfördelningen).
+- **Funktioner (RPC, security definer):** `get_todays_round()` (frågor utan svar), `submit_guess()` (poängen räknas på servern, returnerar rätt svar), `get_distribution(date)` (medel, standardavvikelse, histogram), `get_streak()`. Streak sparas inte.
+- **RLS:** `questions` och `daily_rounds` är stängda för klienten (annars kan man läsa svaret i förväg). `profiles`, `guesses` och `daily_results` läser man bara sina egna rader i, och skrivning sker bara via `submit_guess`.
+- Dagens datum räknas i UTC. SQL-schemat är inte kört i Supabase än och ligger inte i repot.
+- Bilder: Supabase Storage-bucket `question-images` (publik läsning).
 
 ## 6. Beslutat vs. föreslaget vs. avvisat
 **Beslutat**
@@ -96,6 +102,5 @@
 **Produkt**
 - Visningen per fråga: vilket av de åtta alternativen väljs?
 - Zonnamn och utomjordingens kommentarer är förslag. Ska zonerna heta något annat (t.ex. Spaghettifiering)?
-- Basvaluta: SEK eller EUR?
-- Backend/hosting? Delning, topplista och streak kräver sannolikt lagring; inget är valt.
+- Hosting? (Backend är Supabase, se sektion 5.) Delning och topplista är inte designade än.
 - Vad ska "Topplista" jämföra (vänner, alla)? Behövs konton?
