@@ -2,12 +2,16 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/orbitron";
+@import "@fontsource-variable/space-grotesk";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
+    --font-orbitron: 'Orbitron Variable', sans-serif;
+    --font-grotesk: 'Space Grotesk Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -127,4 +131,481 @@
   html {
     @apply font-sans;
     }
+}
+
+/* ---------- Effektinställningar ----------
+   Sätts av SettingsProvider från reglagen på inställningssidan (0–1). */
+:root {
+  --fx-pulse: 1; /* hur kraftigt ljuset blinkar */
+  --fx-motion: 1; /* hastighet på det som rör sig */
+  --fx-glow: 1; /* styrka på sken runt hålet */
+  --fx-speed: max(var(--fx-motion), 0.05); /* aldrig 0, för att slippa division med noll */
+  --pulse: 1.2s; /* knappens puls-takt */
+}
+
+/* ---------- Svart hål (CSS) ---------- */
+.black-hole {
+  --d: max(94vw, 108vh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.black-hole > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.black-hole__glow {
+  box-shadow: 0 0 30px 4px #ffb454, 0 0 90px 20px #e07a2f, 0 0 220px 60px #a4521f88;
+  opacity: var(--fx-glow);
+  animation: hole-pulse 7s ease-in-out infinite;
+  will-change: opacity;
+}
+.black-hole__ring {
+  inset: -3px;
+  background: conic-gradient(from 0deg, #fff1c9, #ffb454, #e07a2f, #fff1c9, #ffd58a, #e07a2f, #fff1c9);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.black-hole__core {
+  background: #000;
+}
+/* Glödande kant på insidan av hålet */
+.black-hole__rim {
+  background: radial-gradient(closest-side, transparent 72%, #a4521f44 88%, #e07a2f99 96%, #ffc46aee 100%);
+  box-shadow: inset 0 0 24px 3px #ffc46acc;
+  opacity: var(--fx-glow);
+  animation: hole-pulse 7s ease-in-out -3.5s infinite;
+  will-change: opacity;
+}
+/* Extra glöd som tänds när man hovrar Start flight (styrs av data-hot på .home) */
+.black-hole__flare {
+  box-shadow: 0 0 40px 8px #ffd58a, 0 0 140px 40px #ff9a3c, 0 0 300px 90px #c2531f99;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.home[data-hot="true"] .black-hole__flare {
+  opacity: calc(0.8 * var(--fx-glow));
+}
+/* Ackretionsskiva: ljusband över mitten med ljus som flyter förbi */
+.black-hole__disk {
+  inset: auto;
+  left: -8%;
+  right: -8%;
+  top: 50%;
+  height: 3.2%;
+  translate: 0 -50%;
+  border-radius: 50%;
+  overflow: hidden;
+  filter: blur(3px);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+.black-hole__disk-flow {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: linear-gradient(90deg, #d9ae6aaa, #ffe2a8 50%, #d9ae6aaa);
+  background-size: 25% 100%;
+  animation: disk-flow calc(14s / var(--fx-speed)) linear infinite;
+  will-change: transform;
+}
+@keyframes disk-flow {
+  to { transform: translateX(-50%); }
+}
+/* Pulsen skalas av --fx-pulse (0 = stilla på mittvärdet 0.875) och av glödstyrkan */
+@keyframes hole-pulse {
+  0%, 100% { opacity: calc((0.875 - 0.125 * var(--fx-pulse)) * var(--fx-glow)); }
+  50% { opacity: calc((0.875 + 0.125 * var(--fx-pulse)) * var(--fx-glow)); }
+}
+
+.stars {
+  background-image: radial-gradient(1.5px 1.5px at 7% 14%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 12% 62%, #fff8 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 8%, #fff9 50%, transparent 51%),
+    radial-gradient(1px 1px at 95% 88%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 3% 90%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 98% 45%, #fff8 50%, transparent 51%);
+}
+
+/* ---------- Varningsknapp (CSS) ---------- */
+/* Puls i "lub-dub"-rytm för knappen */
+/* Skalas av --fx-pulse: vid 0 lyser knappen stadigt (0.65) i stället för att pulsera */
+@keyframes alarm-pulse {
+  0%, 100% { opacity: calc(0.65 - 0.3 * var(--fx-pulse)); }
+  12% { opacity: calc(0.65 + 0.35 * var(--fx-pulse)); }
+  30% { opacity: calc(0.65 - 0.15 * var(--fx-pulse)); }
+  42% { opacity: calc(0.65 + 0.2 * var(--fx-pulse)); }
+}
+@keyframes hazard-slide {
+  to { background-position: 39.598px 0; }
+}
+.hazard-button {
+  position: relative;
+  isolation: isolate;
+  padding: 10px 16px;
+  border-radius: 16px;
+  /* Ränder med 28px period. Tile-storleken 28/cos(45°) gör att de kan glida sömlöst */
+  background: repeating-linear-gradient(45deg, #fdbb14 0 14px, #141414 14px 28px);
+  background-size: 39.598px 39.598px;
+  animation: hazard-slide calc(1.6s / var(--fx-speed)) linear infinite paused;
+  cursor: pointer;
+  transition: transform 150ms;
+}
+/* Röd glöd som pumpar ut bakom knappen */
+.hazard-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 16px;
+  box-shadow: 0 0 18px 4px #ff3b2a, 0 0 60px 18px #e8362b99;
+  opacity: 0;
+}
+.hazard-button:hover,
+.hazard-button:focus-visible {
+  transform: scale(1.05);
+  animation-play-state: running;
+}
+.hazard-button:hover::before,
+.hazard-button:focus-visible::before {
+  animation: alarm-pulse var(--pulse) ease-in-out infinite;
+}
+.hazard-button:hover .hazard-button__face::before,
+.hazard-button:focus-visible .hazard-button__face::before {
+  animation: alarm-pulse var(--pulse) ease-in-out infinite;
+}
+.hazard-button:active { transform: scale(0.97); }
+.hazard-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.hazard-button:disabled { opacity: 0.5; pointer-events: none; }
+.hazard-button__face {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 12.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 2rem;
+  border-radius: 14px;
+  border: 1px solid #ffffffb0;
+  background: linear-gradient(#e8362b, #9b1c14);
+  box-shadow: inset 0 1px 0 #ffffff55, inset 0 -6px 12px #0000004d, 0 0 14px #e8362b66;
+  font-family: var(--font-grotesk);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+}
+/* Ljusare röd yta som pulserar ovanpå bakgrunden men under texten */
+.hazard-button__face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(#ff6a55, #d12a1e);
+  opacity: 0;
+}
+
+/* Långsam dator (mätt i usePerformanceTier, sätts som data-quality på <html>):
+   stäng av det som komponeras om varje bildruta. Knappens puls och ränder får vara kvar,
+   de sitter på ett litet element. */
+:root[data-quality="low"] .black-hole__glow,
+:root[data-quality="low"] .black-hole__rim,
+:root[data-quality="low"] .black-hole__disk-flow {
+  animation: none !important;
+  will-change: auto;
+}
+:root[data-quality="low"] .black-hole__disk { filter: none; }
+
+/* Rörelse 0 %: frys allt som glider eller skakar (inställningssidan) */
+:root[data-fx-motion="off"] .black-hole__disk-flow,
+:root[data-fx-motion="off"] .hazard-button,
+:root[data-fx-motion="off"] .orbit-rocket,
+:root[data-fx-motion="off"] .orbit-rocket__flame {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Spelsidan ---------- */
+.game-bg {
+  background:
+    /* mörka kanter (vinjett) */
+    radial-gradient(ellipse at 50% 50%, transparent 55%, #000000aa 100%),
+    /* svag värme runt hålet */
+    radial-gradient(circle at 84% 78%, #2a12061f 0%, transparent 22%),
+    /* svaga nebulosor */
+    radial-gradient(ellipse 45% 35% at 22% 30%, #1a0f3a40 0%, transparent 100%),
+    radial-gradient(ellipse 40% 30% at 60% 8%, #0b1a3a38 0%, transparent 100%),
+    radial-gradient(ellipse 35% 30% at 10% 85%, #1c0b2a30 0%, transparent 100%),
+    #010103;
+}
+
+/* Ankarpunkt (0×0) i hålets mittpunkt; allt inuti centreras här.
+   --hole-d är hålets diameter, allt annat (banor, raket) skalas efter den. */
+.orbit-anchor {
+  --hole-d: clamp(180px, 24vw, 440px);
+  --ship-w: clamp(40px, calc(var(--hole-d) * 0.16), 72px); /* skeppets bredd; höjden följer bilden */
+  position: absolute;
+  left: 84%;
+  top: 78%;
+  width: 0;
+  height: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+.orbit-anchor .black-hole {
+  --d: var(--hole-d);
+  left: 0;
+  top: 0;
+}
+.orbit-anchor .black-hole__glow {
+  box-shadow: 0 0 18px 2px #ffb454, 0 0 50px 10px #e07a2f, 0 0 120px 30px #a4521f55;
+}
+/* Partikelcanvas centrerad på hålet; bredden är PARTICLE_SPAN (2,6) hålradier */
+.orbit-particles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hole-d) * 1.3);
+  height: calc(var(--hole-d) * 1.3);
+  translate: -50% -50%;
+}
+/* Kamerazoom: allt i scenen skalas runt hålets mitt. Bara transform. */
+.orbit-scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: scale(var(--zoom, 1));
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+/* Banorna täcker RINGS_SPAN (10) hålradier åt varje håll = 10 håldiametrar totalt */
+.orbit-rings {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hole-d) * 10);
+  height: calc(var(--hole-d) * 10);
+  translate: -50% -50%;
+  overflow: visible;
+}
+.orbit-rings circle {
+  fill: none;
+  stroke: #ffffffb0;
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Raketen står uppe till vänster om hålet (.orbit-angle) med nosen bort från hålet.
+   .orbit-arm flyttar ut den till skärmradien --orbit-r (i hålradier); radien
+   animeras mjukt i takt med kamerazoomen. Raketen skakar lätt, som om den kämpar mot dragningen. */
+.orbit-angle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: rotate(-48deg);
+}
+.orbit-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(calc(var(--hole-d) / -2 * var(--orbit-r)));
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Motoreffekt när raketen flyttar ut: kraftigare skak och ett sken vid motorn i 1,6 s */
+.orbit-boost {
+  animation: rocket-boost 1.6s ease-out;
+}
+.orbit-boost__glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(40px, calc(var(--hole-d) * 0.2), 84px);
+  height: clamp(40px, calc(var(--hole-d) * 0.2), 84px);
+  translate: -50% calc(var(--ship-w) * 0.8 - 50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff1c9, #ffb454aa 45%, transparent);
+  opacity: 0;
+}
+.orbit-boost .orbit-boost__glow {
+  animation: boost-glow 1.6s ease-out;
+}
+@keyframes rocket-boost {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-1.5px, 1px); }
+  20% { transform: translate(1.5px, -1px); }
+  30% { transform: translate(-1px, -1.5px); }
+  40% { transform: translate(1px, 1.5px); }
+  60% { transform: translate(-0.5px, 0.5px); }
+}
+@keyframes boost-glow {
+  0% { opacity: 0; transform: scale(0.6); }
+  20% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.8); }
+}
+/* Minska rörelse (inställning eller operativsystem): zoom och förflyttning sker direkt */
+:root[data-fx-motion="off"] .orbit-scene,
+:root[data-fx-motion="off"] .orbit-arm {
+  transition: none;
+}
+:root[data-fx-motion="off"] .orbit-boost,
+:root[data-fx-motion="off"] .orbit-boost__glow {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-scene, .orbit-arm { transition: none; }
+  .orbit-boost, .orbit-boost__glow { animation: none; }
+}
+.orbit-rocket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ship-w);
+  translate: -50% -50%;
+  animation: rocket-strain calc(2.4s / var(--fx-speed)) ease-in-out infinite;
+  will-change: transform;
+}
+/* Varmt kantljus från hålet nedanför (skuggan följer PNG:ns kontur) */
+.orbit-rocket__ship {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 3px 5px #ffb45466) drop-shadow(0 0 1px #ffd58acc);
+}
+/* Motorlågan sticker ut under skeppet, mot hålet */
+.orbit-rocket__flame {
+  position: absolute;
+  left: 50%;
+  top: 82%;
+  width: 56%;
+  translate: -50% 0;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite alternate;
+}
+@keyframes rocket-strain {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-1.5px) rotate(-1.5deg); }
+  50% { transform: translateY(0.5px) rotate(0.5deg); }
+  75% { transform: translateY(-1px) rotate(1.5deg); }
+}
+@keyframes flame-flicker {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.1); }
+}
+
+/* Tidsstapel: krymper från full till tom med transform */
+.timer-bar {
+  animation: timer-drain linear forwards;
+  transition: background-color 300ms;
+}
+.timer-bar--calm { background-color: #fff1c9; }
+.timer-bar--warning { background-color: #ffb454; }
+.timer-bar--danger { background-color: #ff6b5b; }
+@keyframes timer-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+
+/* Panel i spelets tema: nästan svart glas med en tunn varm kant som hålets fotonring.
+   Kontrast mot panelen (≈ #06060c): #eef2ff 18.1:1, #ffd58a 14.6:1, #c7d2fe 13.5:1 (alla AAA),
+   placeholder #8b86a3 5.8:1. Fokusramen #ffb454 11.5:1. */
+.panel {
+  border: 1px solid #ffb45447;
+  border-radius: 1.5rem;
+  background: #07070de6;
+  box-shadow: inset 0 1px 0 #ffd58a1f, 0 0 32px #e07a2f14, 0 24px 60px #000000b3;
+  backdrop-filter: blur(6px);
+}
+.panel--input {
+  cursor: text;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.panel--input:focus-within {
+  border-color: #ffb454;
+  box-shadow: 0 0 0 2px #ffb454, inset 0 1px 0 #ffd58a1f, 0 0 40px #e07a2f33, 0 24px 60px #000000b3;
+}
+
+/* ---------- Inställningar: reglage och brytare ---------- */
+.fx-slider {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.fx-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb454 var(--fill), #62628a var(--fill));
+}
+.fx-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb454 var(--fill), #62628a var(--fill));
+}
+.fx-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid #ffb454;
+  background: #fff1c9;
+  box-shadow: 0 0 12px #ffb454aa;
+}
+.fx-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #ffb454;
+  background: #fff1c9;
+  box-shadow: 0 0 12px #ffb454aa;
+}
+.fx-slider:focus-visible {
+  outline: 2px solid #ffb454;
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.fx-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid #ffb45470;
+  background: #62628a;
+  transition: background-color 150ms, border-color 150ms;
+}
+.fx-switch--on {
+  background: #ffb454;
+  border-color: #ffd58a;
+}
+.fx-switch:focus-visible {
+  outline: 2px solid #ffb454;
+  outline-offset: 3px;
+}
+.fx-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: #fff1c9;
+  box-shadow: 0 1px 4px #0008;
+  transition: transform 150ms;
+}
+.fx-switch--on .fx-switch__knob {
+  transform: translateX(1.5rem);
 }

@@ -1,0 +1,101 @@
+# Zorbit – projektkontext
+
+## 1. Kort sammanfattning
+- Gruppprojekt (kvalitetsprojekt) i en kurs vid Umeå universitet. Vi är en studentgrupp.
+- Daglig prisgissningsapp i stil med Krillion / Fermi-frågor.
+- Varje dag får spelaren 5 "super random" frågor och gissar ett värde på var och en (alla frågor handlar om vikt, med enhet som mg, g, kg eller ton).
+- Alla får samma runda samma dag. Resultatet kan delas och jämföras med kompisar.
+- Namn i koden: **Zorbit** (se Öppna frågor om "Penny-Wise").
+
+## 2. Spelregler och poäng
+- 5 frågor per runda, en gissning per fråga.
+- 30 sekunder per fråga. Man går vidare när man svarar eller när tiden tar slut; det som står i fältet skickas då in (tomt = obesvarad).
+- Poäng per fråga 0–100, glidande på logaritmiskt fel: `round(100 × max(0, 1 − |log10(gissning/svar)|))`. Exakt = 100, 2× eller ½× fel ≈ 70, 10× fel = 0, inget svar = 0. Max 500 per runda. Kod: `src/lib/scoring.js`.
+- **Längre bort från hålet = bättre** (beslut 2026-12-01, ersätter den tidigare metaforen där djupare in var bättre). Totalpoängen avgör hur långt raketen kommer.
+- Zoner efter totalpoäng, inifrån och ut (namn på engelska i UI, förslag): Event Horizon (0) → Accretion Disk (100) → Outer Rim (200) → Deep Space (300) → Free Space (400). Varje zon har en kort kommentar från utomjordingen (platshållare).
+- Efter varje fråga visas ett avslöjande (rätt svar, gissning, poäng, ev. ny zon) medan raketen flyttar ut. Spelaren går vidare själv med "Next item" (ingen automatisk övergång, WCAG 2.2.1).
+- Poängen påverkas inte av vald valuta (bygger på procentuellt fel).
+
+## 3. Tema och design
+- **Rymdtema.** Spelaren är en utomjording som prissätter jordiska föremål.
+- En UFO-stråle lyfter upp föremålen ett i taget, sedan gissar man.
+- **Svart hål** som metafor: raketen håller på att dras in, och bra gissningar tar den längre bort från hålet.
+- Typsnitt (design): Orbitron och Space Grotesk.
+- Startsidan: svart hål-hero med fotonring och glödande knapp.
+- Resultatsidan visar:
+  - nivå/planet med framsteg mot nästa
+  - poäng idag och streak
+  - tre gissningskort (din gissning, rätt pris, procentuellt fel, skala för lågt/rätt/för högt)
+  - knapparna Dela resultat, Topplista, Tillbaka till start
+- Figma-fil "LOFi": Start, Under game, Efter game, Play game, Post game. Rymdvarianter på sidan "Space tema".
+- MoSCoW-lista finns i FigJam.
+
+## 4. Teknik och arkitektur (verifierat mot repot)
+- **Webbapp**, inte React Native/Expo. Inga Expo-beroenden finns.
+- React 19 + Vite 8 (`@vitejs/plugin-react`), JavaScript (JSX, inte TypeScript).
+- Tailwind CSS 4 (`@tailwindcss/vite`) + `tw-animate-css`.
+- shadcn (stil `base-nova`, `@base-ui/react`, lucide-react). Hittills finns bara `Button` i `src/components/ui/`.
+- Lint: oxlint (`npm run lint`). Alias `@` → `/src` (rotrelativt i `vite.config.js`; en absolut sökväg gav dubbla React-kopior och vit sida när projektet startades från `c:\` med litet c på Windows).
+- Skript: `npm run dev`, `npm run build`, `npm run preview`.
+- Nuläge:
+  - Startsidan är byggd i `src/pages/Home.jsx`. Det svarta hålet (`components/BlackHole.jsx`) och knappen (`components/HazardButton.jsx`) är helt i CSS (stilar i `index.css`); PNG-filerna i `src/assets/` används inte längre. Effekter: roterande fotonring, pulserande glöd och glödande inre kant, ackretionsskiva, hover på "Start flight" (röd hjärtslagspuls på knappen, glidande varningsränder och hålet får starkare orange glöd; styrs av `hot`-state i `Home.jsx`), samt partiklar som spiralerar in mot mitten (`components/Particles.jsx`, `<canvas>`, pausas när fliken är dold). Animationer ska bara röra `transform`/`opacity` av prestandaskäl. Prestanda: `lib/usePerformanceTier.js` mäter bildfrekvensen och sätter `data-quality="low"` på `<html>` om den ligger under ~28 fps i två 2-sekundersfönster; då tas partiklarna bort och glödens pulser/ljusflöde stängs av (stilar i `index.css`). Knappens puls och ränder behålls i låg kvalitet. Växlingen går bara åt ett håll, men kan startas om från inställningssidan ("Try full effects again") eller stängas av ("Automatic performance"). Mätning visade att de stora CSS-lagren (glöd, kant, skiva) kostar mer än partiklarna, så WebGL för partiklarna löste inte problemet. Menyn (`components/NavBar.jsx`) fungerar för Home och Settings; Leaderboard och Profile gör inget ännu (sidorna finns inte). Bakgrunden delas av start- och inställningssidan via `components/HoleBackdrop.jsx`.
+  - Skärmväxling i `App.jsx` med state (`home` → `game` → `summary`, samt `settings` från menyn), ingen router. Ljud av/på-state ligger i `App` och delas av sidorna (inget ljud finns än).
+  - Spelsidan `src/pages/Game.jsx`: en fråga i taget via `components/QuestionRound.jsx` (timer, frågekort, gissningsfält, "Next item"). Bakgrunden `components/OrbitBackdrop.jsx` visar ett mindre svart hål nere till höger (samma `BlackHole` som startsidan, så det följer reglagen på inställningssidan; partiklarna ligger på en egen canvas runt hålet via `Particles` med `holeFraction`, `sizeScale` och `trailScale`, antalet skalas till 80 % av reglaget) med tre streckade omloppsbanor utanför hålet och ett raketskepp (PNG `src/assets/ship.png`, nosen uppåt; motorlågan är en liten SVG bakom och det varma kantljuset från hålet är en CSS-`drop-shadow`; storleken styrs av `--ship-w` på `.orbit-anchor`) som står still på innersta banan uppe till vänster om hålet med motorn mot hålet och skakar lätt ("håller på att åka in"). Raketen kretsar inte. Propen `distance` (0–1) flyttar ut raketen mot yttersta banan; tanken är att bra gissningar senare ska ta den längre ut. Den är inte kopplad till gissningarna än. Bakgrunden (`.game-bg`) är nästan svart med svaga nebulosor och vinjett, plus ett statiskt stjärnfält på canvas (`components/Starfield.jsx`, fast slumpfrö). Används även av slutskärmen.
+  - Rutorna på spelsidan använder klassen `.panel` (nästan svart glas med tunn bärnstenskant) så att de matchar hålets färger. Text: rubrik `#ffd58a`, brödtext indigo-50, etiketter indigo-200; alla AAA-kontrast.
+  - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar, och **alla handlar om vikt** (beslut 2026-12-01): myra, hönsägg, blåval, ISS och Eiffeltornet. Samma ordning varje gång (ingen dagsslump än).
+  - Poäng och avslöjande: `Game.jsx` har faserna `question` → `reveal` per fråga. `components/RevealCard.jsx` visar rätt svar, gissning, poäng och ny zon; en dold `aria-live`-text läser upp resultatet. Rubrikraden visar totalpoängen. Frågekortets knapp heter "Submit guess".
+  - Kamerazoom i `OrbitBackdrop.jsx`: `distance` = totalpoäng / 500. Raketens "världsradie" går 1,3 → 11 hålradier medan scenen (hål, partiklar, banor i `.orbit-scene`) skalas ner (zoom ≈ 1 → 0,27), så raketen på skärmen bara flyttar 1,3 → 3 hålradier och alltid syns. Banorna är zongränserna. Kort motoreffekt (`.orbit-boost`) vid varje förflyttning. Med rörelse av (inställningen eller "minska rörelse") hoppar allt direkt.
+  - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm: totalpoäng, uppnådd zon och poäng per fråga. Den riktiga resultatsidan (Figma "Post game") saknas.
+  - **Inställningssida** `src/pages/Settings.jsx` med fyra reglage (0–100 %): Particles, Blinking lights, Motion, Glow, förvalen Low/Medium/High, Reset och en brytare för automatisk prestanda. Värdena hanteras av `components/SettingsProvider.jsx` (kontext i `lib/settings-context.js`), sparas i `localStorage` (`zorbit.settings.v1`, bara när användaren ändrar något) och sätts som CSS-variabler `--fx-pulse`, `--fx-motion`, `--fx-glow` (se början av hålets CSS i `index.css`). Partikelantalet skickas som prop till `Particles`. Utan sparade val gäller OS-inställningen "minska rörelse": då startar partiklar, blinkande ljus och rörelse på 0 %. Rörelse 0 % pausar animationerna via `data-fx-motion="off"` på `<html>`. Pulsen skalas i keyframes (vid 0 % står ljuset still på ett mittvärde); nya animationer som blinkar eller rör sig bör använda variablerna.
+- Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
+
+## 5. Data och valuta
+*Planerat, inget av detta finns i koden än.*
+- **Föremålsdata:** handskriven JSON-lista med föremål och priser, märkta med källa och årtal. Datumet används som slumpfrö så att alla får samma runda.
+- **Basvaluta:** rätt pris sparas i SEK eller EUR (ej avgjort).
+- **Visning:** priser visas och gissas i användarens valuta, omräknade med dagens kurs och avrundade till rimliga tal.
+- **Växelkurs:** hämtas en gång per dag och cachas (Frankfurter API, gratis, ingen nyckel).
+- **Land/valuta:** gissas via `navigator.languages` + `Intl.Locale`, eller via serverns landsheader (t.ex. Vercel/Cloudflare). Manuell valutaväljare som reserv.
+- Formatering med `Intl.NumberFormat`.
+
+## 6. Beslutat vs. föreslaget vs. avvisat
+**Beslutat**
+- Daglig runda med 5 frågor, samma för alla. 30 sekunder per fråga.
+- Rymdtema med utomjording och svart hål; längre bort från hålet = bättre.
+- Glidande poäng 0–100 per fråga på logaritmiskt fel, zoner efter totalpoäng, avslöjande efter varje fråga, kamerazoom ut från hålet.
+- Webbstack enligt repot (React, Vite, Tailwind, shadcn).
+
+**Föreslaget / ej slutgiltigt**
+- Visning per fråga: åtta alternativ (signalstyrka, scannerskärpa, stjärnstyrka, stråle, dockning, skala/våg, gummiband på tallinje, avkodning). Rekommendation: skala med stjärnglöd.
+- Delbart resultatkort (konstellation av dagens tre stjärnor).
+- Streak som omloppsbana eller stjärnkarta.
+- Utomjordingens ansikte som reagerar på gissningen.
+- Ljud/haptik.
+- Pixelart-version av svarta hålet som lättare alternativ.
+- Extra rundtyp "hitta något mitt emellan två referenspunkter" (möjligt senare).
+
+**Avvisat**
+- Tung shader-variant ("ray-marching") av svarta hålet – för tung.
+- Krillions "djupare/längre bort"-känsla i visningen per fråga.
+
+## 7. Så jobbar vi
+- Utforska gärna många förslag först ("fler förslag"), välj sedan. Beslut bekräftas uttryckligen.
+- Lofi först: tydlig struktur går före polish.
+- Gruppen delar Figma-filen och projektet.
+- Git: varje session jobbar på en egen `session/`-branch som skapas vid start. `/avsluta` committar, pushar, mergar till main, löser konflikter och tar bort branchen. Se [CLAUDE.md](CLAUDE.md).
+
+## 8. Öppna frågor
+**Skillnader mellan bakgrund och repo**
+- Bakgrunden nämner React Native (Expo) som första idé; repot är en ren webbapp (React + Vite). Repot gäller.
+- Valutadetektion via `expo-localization` är inte aktuell med webbstacken.
+- README är bara rubriken "Zorbit".
+
+**Namn**
+- Koden använder "Zorbit". "Penny-Wise" förekommer inte i repot. Är Zorbit det slutgiltiga namnet?
+
+**Produkt**
+- Visningen per fråga: vilket av de åtta alternativen väljs?
+- Zonnamn och utomjordingens kommentarer är förslag. Ska zonerna heta något annat (t.ex. Spaghettifiering)?
+- Basvaluta: SEK eller EUR?
+- Backend/hosting? Delning, topplista och streak kräver sannolikt lagring; inget är valt.
+- Vad ska "Topplista" jämföra (vänner, alla)? Behövs konton?
