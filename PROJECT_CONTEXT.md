@@ -52,7 +52,8 @@
 ## 5. Data och backend (Supabase)
 *Beslutat 2026-12-02: Supabase är backend. Paketet `@supabase/supabase-js` och klienten `src/lib/supabase.js` finns; den är inte kopplad till spelet än (frågorna kommer fortfarande från `src/data/questions.js`). Valuta/pris är inte längre aktuellt eftersom alla frågor handlar om vikt.*
 - **Nycklar:** `.env.local` (eller `.env`, ignoreras av git) med `VITE_SUPABASE_URL` och `VITE_SUPABASE_ANON_KEY` (publika nyckeln). Mall i `.env.example`. Aldrig secret-/service_role-nyckel i `VITE_`-variabler. Vid hosting måste variablerna läggas in i hostens miljöinställningar.
-- **Inloggning:** Supabase anonym inloggning (`signInAnonymously`), inga konton krävs. Måste slås på i Supabase.
+- **Inloggning:** Supabase anonym inloggning (`signInAnonymously`), inga konton krävs. Måste slås på i Supabase. Byggt: `src/lib/api.js` (`ensureSession`, `getMyProfile`, `saveDisplayName`); `App.jsx` hämtar profilen vid start.
+- **Visningsnamn (byggt):** första gången (när `profiles.display_name` är tomt) visar `App.jsx` sidan `src/pages/ChooseName.jsx` (2–20 tecken) innan startsidan. Misslyckas hämtningen av profilen släpps spelaren in ändå (ska ändras senare). Namnen är inte unika och har inget filter. Längdregeln bör också finnas som SQL-spärr (`display_name_length`). Användare som skapades innan triggern fanns saknar profilrad och måste fyllas på med `insert into public.profiles (id) select id from auth.users on conflict do nothing;`.
 - **Tabeller (planerade):**
   - `profiles` (1:1 med `auth.users`, skapas av trigger).
   - `questions` (prompt, `answer_value`, `unit` mg/g/kg/ton, `image_path`, `alt_text`, `fun_fact`, `active`). Fast enhet per fråga, ingen omräkning till basenhet.
