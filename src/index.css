@@ -8,129 +8,129 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-    --font-orbitron: 'Orbitron Variable', sans-serif;
-    --font-grotesk: 'Space Grotesk Variable', sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", sans-serif;
+  --font-orbitron: "Orbitron Variable", sans-serif;
+  --font-grotesk: "Space Grotesk Variable", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+  }
 }
 
 /* ---------- Effektinställningar ----------
@@ -139,7 +139,10 @@
   --fx-pulse: 1; /* hur kraftigt ljuset blinkar */
   --fx-motion: 1; /* hastighet på det som rör sig */
   --fx-glow: 1; /* styrka på sken runt hålet */
-  --fx-speed: max(var(--fx-motion), 0.05); /* aldrig 0, för att slippa division med noll */
+  --fx-speed: max(
+    var(--fx-motion),
+    0.05
+  ); /* aldrig 0, för att slippa division med noll */
   --pulse: 1.2s; /* knappens puls-takt */
 }
 
@@ -161,23 +164,49 @@
   border-radius: 50%;
 }
 .black-hole__glow {
-  box-shadow: 0 0 30px 4px #ffb454, 0 0 90px 20px #e07a2f, 0 0 220px 60px #a4521f88;
+  box-shadow:
+    0 0 30px 4px #ffb454,
+    0 0 90px 20px #e07a2f,
+    0 0 220px 60px #a4521f88;
   opacity: var(--fx-glow);
   animation: hole-pulse 7s ease-in-out infinite;
   will-change: opacity;
 }
 .black-hole__ring {
   inset: -3px;
-  background: conic-gradient(from 0deg, #fff1c9, #ffb454, #e07a2f, #fff1c9, #ffd58a, #e07a2f, #fff1c9);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  background: conic-gradient(
+    from 0deg,
+    #fff1c9,
+    #ffb454,
+    #e07a2f,
+    #fff1c9,
+    #ffd58a,
+    #e07a2f,
+    #fff1c9
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 calc(100% - 4px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 calc(100% - 4px)
+  );
 }
 .black-hole__core {
   background: #000;
 }
 /* Glödande kant på insidan av hålet */
 .black-hole__rim {
-  background: radial-gradient(closest-side, transparent 72%, #a4521f44 88%, #e07a2f99 96%, #ffc46aee 100%);
+  background: radial-gradient(
+    closest-side,
+    transparent 72%,
+    #a4521f44 88%,
+    #e07a2f99 96%,
+    #ffc46aee 100%
+  );
   box-shadow: inset 0 0 24px 3px #ffc46acc;
   opacity: var(--fx-glow);
   animation: hole-pulse 7s ease-in-out -3.5s infinite;
@@ -185,7 +214,10 @@
 }
 /* Extra glöd som tänds när man hovrar Start flight (styrs av data-hot på .home) */
 .black-hole__flare {
-  box-shadow: 0 0 40px 8px #ffd58a, 0 0 140px 40px #ff9a3c, 0 0 300px 90px #c2531f99;
+  box-shadow:
+    0 0 40px 8px #ffd58a,
+    0 0 140px 40px #ff9a3c,
+    0 0 300px 90px #c2531f99;
   opacity: 0;
   transition: opacity 600ms ease;
 }
@@ -216,16 +248,24 @@
   will-change: transform;
 }
 @keyframes disk-flow {
-  to { transform: translateX(-50%); }
+  to {
+    transform: translateX(-50%);
+  }
 }
 /* Pulsen skalas av --fx-pulse (0 = stilla på mittvärdet 0.875) och av glödstyrkan */
 @keyframes hole-pulse {
-  0%, 100% { opacity: calc((0.875 - 0.125 * var(--fx-pulse)) * var(--fx-glow)); }
-  50% { opacity: calc((0.875 + 0.125 * var(--fx-pulse)) * var(--fx-glow)); }
+  0%,
+  100% {
+    opacity: calc((0.875 - 0.125 * var(--fx-pulse)) * var(--fx-glow));
+  }
+  50% {
+    opacity: calc((0.875 + 0.125 * var(--fx-pulse)) * var(--fx-glow));
+  }
 }
 
 .stars {
-  background-image: radial-gradient(1.5px 1.5px at 7% 14%, #fff8 50%, transparent 51%),
+  background-image:
+    radial-gradient(1.5px 1.5px at 7% 14%, #fff8 50%, transparent 51%),
     radial-gradient(1px 1px at 12% 62%, #fff8 50%, transparent 51%),
     radial-gradient(1.5px 1.5px at 93% 8%, #fff9 50%, transparent 51%),
     radial-gradient(1px 1px at 95% 88%, #fff8 50%, transparent 51%),
@@ -237,13 +277,24 @@
 /* Puls i "lub-dub"-rytm för knappen */
 /* Skalas av --fx-pulse: vid 0 lyser knappen stadigt (0.65) i stället för att pulsera */
 @keyframes alarm-pulse {
-  0%, 100% { opacity: calc(0.65 - 0.3 * var(--fx-pulse)); }
-  12% { opacity: calc(0.65 + 0.35 * var(--fx-pulse)); }
-  30% { opacity: calc(0.65 - 0.15 * var(--fx-pulse)); }
-  42% { opacity: calc(0.65 + 0.2 * var(--fx-pulse)); }
+  0%,
+  100% {
+    opacity: calc(0.65 - 0.3 * var(--fx-pulse));
+  }
+  12% {
+    opacity: calc(0.65 + 0.35 * var(--fx-pulse));
+  }
+  30% {
+    opacity: calc(0.65 - 0.15 * var(--fx-pulse));
+  }
+  42% {
+    opacity: calc(0.65 + 0.2 * var(--fx-pulse));
+  }
 }
 @keyframes hazard-slide {
-  to { background-position: 39.598px 0; }
+  to {
+    background-position: 39.598px 0;
+  }
 }
 .hazard-button {
   position: relative;
@@ -251,7 +302,11 @@
   padding: 10px 16px;
   border-radius: 16px;
   /* Ränder med 28px period. Tile-storleken 28/cos(45°) gör att de kan glida sömlöst */
-  background: repeating-linear-gradient(45deg, #fdbb14 0 14px, #141414 14px 28px);
+  background: repeating-linear-gradient(
+    45deg,
+    #fdbb14 0 14px,
+    #141414 14px 28px
+  );
   background-size: 39.598px 39.598px;
   animation: hazard-slide calc(1.6s / var(--fx-speed)) linear infinite paused;
   cursor: pointer;
@@ -264,7 +319,9 @@
   inset: 0;
   z-index: -1;
   border-radius: 16px;
-  box-shadow: 0 0 18px 4px #ff3b2a, 0 0 60px 18px #e8362b99;
+  box-shadow:
+    0 0 18px 4px #ff3b2a,
+    0 0 60px 18px #e8362b99;
   opacity: 0;
 }
 .hazard-button:hover,
@@ -280,9 +337,17 @@
 .hazard-button:focus-visible .hazard-button__face::before {
   animation: alarm-pulse var(--pulse) ease-in-out infinite;
 }
-.hazard-button:active { transform: scale(0.97); }
-.hazard-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.hazard-button:disabled { opacity: 0.5; pointer-events: none; }
+.hazard-button:active {
+  transform: scale(0.97);
+}
+.hazard-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+.hazard-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
 .hazard-button__face {
   position: relative;
   isolation: isolate;
@@ -294,7 +359,10 @@
   border-radius: 14px;
   border: 1px solid #ffffffb0;
   background: linear-gradient(#e8362b, #9b1c14);
-  box-shadow: inset 0 1px 0 #ffffff55, inset 0 -6px 12px #0000004d, 0 0 14px #e8362b66;
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    inset 0 -6px 12px #0000004d,
+    0 0 14px #e8362b66;
   font-family: var(--font-grotesk);
   font-size: 1.5rem;
   font-weight: 600;
@@ -320,7 +388,9 @@
   animation: none !important;
   will-change: auto;
 }
-:root[data-quality="low"] .black-hole__disk { filter: none; }
+:root[data-quality="low"] .black-hole__disk {
+  filter: none;
+}
 
 /* Rörelse 0 %: frys allt som glider eller skakar (inställningssidan) */
 :root[data-fx-motion="off"] .black-hole__disk-flow,
@@ -348,7 +418,11 @@
    --hole-d är hålets diameter, allt annat (banor, raket) skalas efter den. */
 .orbit-anchor {
   --hole-d: clamp(180px, 24vw, 440px);
-  --ship-w: clamp(40px, calc(var(--hole-d) * 0.16), 72px); /* skeppets bredd; höjden följer bilden */
+  --ship-w: clamp(
+    40px,
+    calc(var(--hole-d) * 0.16),
+    72px
+  ); /* skeppets bredd; höjden följer bilden */
   position: absolute;
   left: 84%;
   top: 78%;
@@ -363,7 +437,10 @@
   top: 0;
 }
 .orbit-anchor .black-hole__glow {
-  box-shadow: 0 0 18px 2px #ffb454, 0 0 50px 10px #e07a2f, 0 0 120px 30px #a4521f55;
+  box-shadow:
+    0 0 18px 2px #ffb454,
+    0 0 50px 10px #e07a2f,
+    0 0 120px 30px #a4521f55;
 }
 /* Partikelcanvas centrerad på hålet; bredden är PARTICLE_SPAN (2,6) hålradier */
 .orbit-particles {
@@ -395,10 +472,52 @@
 }
 .orbit-rings circle {
   fill: none;
-  stroke: #ffffffb0;
+  stroke: #dedfdab0;
   stroke-width: 1.5px;
   stroke-dasharray: 5 4;
   vector-effect: non-scaling-stroke;
+  /* Cirklarna har mitten i (0,0), så de roterar runt hålet.
+     Inre banor snurrar fortare; varannan åt andra hållet */
+  transform-origin: 0 0;
+  animation: orbit-spin calc((180s + var(--i) * 90s) / var(--fx-speed)) linear
+    infinite;
+  will-change: transform;
+  transition:
+    stroke 1.2s ease,
+    opacity 1.2s ease;
+}
+.orbit-rings circle:nth-child(even) {
+  animation-direction: reverse;
+}
+/* Passerade zongränser lyser i hålets bärnstensfärg */
+.orbit-rings circle.is-passed {
+  stroke: #ffd58a;
+  opacity: 0.55;
+}
+/* Nästa gräns (målet) pulserar svagt; pulsen skalas av --fx-pulse */
+.orbit-rings circle.is-next {
+  stroke: #fff1c9;
+  animation:
+    orbit-spin calc((180s + var(--i) * 90s) / var(--fx-speed)) linear infinite,
+    ring-pulse 2.4s ease-in-out infinite;
+}
+.orbit-rings circle.is-next:nth-child(even) {
+  animation-direction: reverse, normal;
+}
+
+@keyframes orbit-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes ring-pulse {
+  0%,
+  100% {
+    opacity: calc(0.9 - 0.4 * var(--fx-pulse));
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 
 /* Raketen står uppe till vänster om hålet (.orbit-angle) med nosen bort från hålet.
@@ -429,24 +548,51 @@
   height: clamp(40px, calc(var(--hole-d) * 0.2), 84px);
   translate: -50% calc(var(--ship-w) * 0.8 - 50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, #fff1c9, #ffb454aa 45%, transparent);
+  background: radial-gradient(
+    closest-side,
+    #fff1c9,
+    #ffb454aa 45%,
+    transparent
+  );
   opacity: 0;
 }
 .orbit-boost .orbit-boost__glow {
   animation: boost-glow 1.6s ease-out;
 }
 @keyframes rocket-boost {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-1.5px, 1px); }
-  20% { transform: translate(1.5px, -1px); }
-  30% { transform: translate(-1px, -1.5px); }
-  40% { transform: translate(1px, 1.5px); }
-  60% { transform: translate(-0.5px, 0.5px); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-1.5px, 1px);
+  }
+  20% {
+    transform: translate(1.5px, -1px);
+  }
+  30% {
+    transform: translate(-1px, -1.5px);
+  }
+  40% {
+    transform: translate(1px, 1.5px);
+  }
+  60% {
+    transform: translate(-0.5px, 0.5px);
+  }
 }
 @keyframes boost-glow {
-  0% { opacity: 0; transform: scale(0.6); }
-  20% { opacity: 1; transform: scale(1.2); }
-  100% { opacity: 0; transform: scale(0.8); }
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
 }
 /* Minska rörelse (inställning eller operativsystem): zoom och förflyttning sker direkt */
 :root[data-fx-motion="off"] .orbit-scene,
@@ -457,9 +603,21 @@
 :root[data-fx-motion="off"] .orbit-boost__glow {
   animation: none;
 }
+:root[data-fx-motion="off"] .orbit-rings circle {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
-  .orbit-scene, .orbit-arm { transition: none; }
-  .orbit-boost, .orbit-boost__glow { animation: none; }
+  .orbit-rings circle {
+    animation: none;
+  }
+  .orbit-scene,
+  .orbit-arm {
+    transition: none;
+  }
+  .orbit-boost,
+  .orbit-boost__glow {
+    animation: none;
+  }
 }
 .orbit-rocket {
   position: absolute;
@@ -487,17 +645,31 @@
   translate: -50% 0;
   overflow: visible;
   transform-origin: 50% 0;
-  animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite alternate;
+  animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite
+    alternate;
 }
 @keyframes rocket-strain {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-1.5px) rotate(-1.5deg); }
-  50% { transform: translateY(0.5px) rotate(0.5deg); }
-  75% { transform: translateY(-1px) rotate(1.5deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-1.5px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(0.5px) rotate(0.5deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(1.5deg);
+  }
 }
 @keyframes flame-flicker {
-  from { transform: scaleY(0.75); }
-  to { transform: scaleY(1.1); }
+  from {
+    transform: scaleY(0.75);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
 }
 
 /* Tidsstapel: krymper från full till tom med transform */
@@ -505,14 +677,23 @@
   animation: timer-drain linear forwards;
   transition: background-color 300ms;
 }
-.timer-bar--calm { background-color: #fff1c9; }
-.timer-bar--warning { background-color: #ffb454; }
-.timer-bar--danger { background-color: #ff6b5b; }
-@keyframes timer-drain {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+.timer-bar--calm {
+  background-color: #fff1c9;
 }
-
+.timer-bar--warning {
+  background-color: #ffb454;
+}
+.timer-bar--danger {
+  background-color: #ff6b5b;
+}
+@keyframes timer-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
 
 /* Panel i spelets tema: nästan svart glas med en tunn varm kant som hålets fotonring.
    Kontrast mot panelen (≈ #06060c): #eef2ff 18.1:1, #ffd58a 14.6:1, #c7d2fe 13.5:1 (alla AAA),
@@ -521,16 +702,25 @@
   border: 1px solid #ffb45447;
   border-radius: 1.5rem;
   background: #07070de6;
-  box-shadow: inset 0 1px 0 #ffd58a1f, 0 0 32px #e07a2f14, 0 24px 60px #000000b3;
+  box-shadow:
+    inset 0 1px 0 #ffd58a1f,
+    0 0 32px #e07a2f14,
+    0 24px 60px #000000b3;
   backdrop-filter: blur(6px);
 }
 .panel--input {
   cursor: text;
-  transition: border-color 150ms, box-shadow 150ms;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
 }
 .panel--input:focus-within {
   border-color: #ffb454;
-  box-shadow: 0 0 0 2px #ffb454, inset 0 1px 0 #ffd58a1f, 0 0 40px #e07a2f33, 0 24px 60px #000000b3;
+  box-shadow:
+    0 0 0 2px #ffb454,
+    inset 0 1px 0 #ffd58a1f,
+    0 0 40px #e07a2f33,
+    0 24px 60px #000000b3;
 }
 
 /* ---------- Inställningar: reglage och brytare ---------- */
@@ -585,7 +775,9 @@
   border-radius: 999px;
   border: 1px solid #ffb45470;
   background: #62628a;
-  transition: background-color 150ms, border-color 150ms;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
 }
 .fx-switch--on {
   background: #ffb454;
