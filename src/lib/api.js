@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase"
+import { isLocalTestMode, supabase } from "@/lib/supabase"
 
 let sessionPromise = null
 
@@ -66,11 +66,55 @@ export async function submitGuess(questionId, value, timeMs) {
 	})
 	if (error) throw error
 
-	const row = data[0] // funktionen returnerar en tabell med en rad
+	const row = data?.[0] // funktionen returnerar en tabell med en rad
+	if (!row || row.out_score == null || row.out_answer_value == null || typeof row.out_unit !== "string") {
+		throw new Error("Databasen returnerade inget giltigt resultat")
+	}
+	const score = Number(row.out_score)
+	const answer = Number(row.out_answer_value)
+	if (!Number.isInteger(score) || score < 0 || score > 100 || !Number.isFinite(answer) || answer <= 0) {
+		throw new Error("Databasen returnerade inget giltigt resultat")
+	}
 	return {
-		score: row.out_score,
-		answer: row.out_answer_value,
+		score,
+		answer,
 		unit: row.out_unit,
 		funFact: row.out_fun_fact,
 	}
+}
+
+let resumePromise = null
+
+async function gameRpc(name, params = {}) {
+	await ensureSession()
+	const { data, error } = await supabase.rpc(name, params)
+	if (error) throw error
+	return data
+}
+
+// React StrictMode får inte skicka två samtidiga återupptagningar.
+export function resumeDailyRound() {
+	resumePromise ??= gameRpc("resume_daily_round").finally(() => { resumePromise = null })
+	return resumePromise
+}
+
+export async function startDailyQuestion(date, questionId) {
+	const before = performance.now()
+	const result = await gameRpc("start_daily_question", { p_date: date, p_question_id: questionId })
+	const remaining = Date.parse(result.deadline) - Date.parse(result.server_now)
+	if (!Number.isFinite(remaining)) throw new Error("Invalid question deadline")
+	return Math.max(0, remaining - (performance.now() - before))
+}
+
+export function submitDailyGuess(date, questionId, guess) {
+	return gameRpc("submit_daily_guess", { p_date: date, p_question_id: questionId, p_value: guess })
+}
+
+// Endast den separata lokala testsessionen byts ut; inga resultat raderas.
+export async function resetLocalTestSession() {
+	if (!isLocalTestMode) throw new Error("Lokalt testläge är inte aktiverat")
+	const { error } = await supabase.auth.signOut({ scope: "local" })
+	if (error) throw error
+	sessionPromise = null
+	resumePromise = null
 }

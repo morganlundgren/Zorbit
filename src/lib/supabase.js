@@ -9,5 +9,10 @@ if (!url || !anonKey) {
   )
 }
 
-// Delad Supabase-klient. Använd bara den publika nyckeln här, aldrig service_role.
-export const supabase = createClient(url, anonKey)
+// Testläget har en egen session, skild från den vanliga spelarens inloggning.
+export const isLocalTestMode = import.meta.env.DEV && import.meta.env.MODE === 'localtest'
+
+// Använd bara den publika nyckeln här, aldrig service_role.
+export const supabase = createClient(url, anonKey, isLocalTestMode ? {
+  auth: { storageKey: 'zorbit.local-test.auth', storage: window.sessionStorage },
+} : undefined)

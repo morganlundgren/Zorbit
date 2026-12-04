@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { getMyProfile } from "@/lib/api"
+import { getMyProfile, resetLocalTestSession } from "@/lib/api"
+import { isLocalTestMode } from "@/lib/supabase"
 import ChooseName from "@/pages/ChooseName"
 import Home from "@/pages/Home"
 import Game from "@/pages/Game"
@@ -13,6 +14,24 @@ export default function App() {
 	const [muted, setMuted] = useState(false)
 	const toggleMute = () => setMuted((m) => !m)
 	const [nameStatus, setNameStatus] = useState("loading") // "loading", "needed", "ready"
+	const [restarting, setRestarting] = useState(false)
+	const [restartError, setRestartError] = useState(null)
+
+	async function playAgain() {
+		if (restarting) return
+		setRestarting(true)
+		setRestartError(null)
+		try {
+			await resetLocalTestSession()
+			setAnswers([])
+			setScreen("game")
+		} catch (error) {
+			console.error("Kunde inte starta en ny testsession:", error)
+			setRestartError(error)
+		} finally {
+			setRestarting(false)
+		}
+	}
 
 	useEffect(() => {
 		getMyProfile()
@@ -40,6 +59,7 @@ export default function App() {
 			<Game
 				muted={muted}
 				onToggleMute={toggleMute}
+				onHome={() => setScreen("home")}
 				onFinish={(result) => {
 					setAnswers(result)
 					setScreen("summary")
@@ -49,7 +69,7 @@ export default function App() {
 	}
 
 	if (screen === "summary") {
-		return <RoundSummary answers={answers} onRestart={() => setScreen("home")} />
+		return <RoundSummary answers={answers} onRestart={() => setScreen("home")} onPlayAgain={isLocalTestMode ? playAgain : undefined} restarting={restarting} restartError={restartError} />
 	}
 
 	if (screen === "settings") {

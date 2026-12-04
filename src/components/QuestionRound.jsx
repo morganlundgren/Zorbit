@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import HazardButton from "@/components/HazardButton"
+import QuestionImage from "@/components/QuestionImage"
 
 // Tolkar spelarens inmatning ("4 800", "4800,5") till ett tal. Ogiltigt eller tomt ger null.
 function parseGuess(text) {
@@ -11,11 +12,12 @@ function parseGuess(text) {
 
 // En fråga med nedräkning. Monteras om (via key) för varje ny fråga så att state nollställs.
 // När tiden tar slut skickas det som står i fältet in (null om det är tomt).
-export default function QuestionRound({ question, timeLimit, onSubmit }) {
+export default function QuestionRound({ question, timeLimit, remainingMs = timeLimit * 1000, onSubmit }) {
   const [input, setInput] = useState("")
-  const [secondsLeft, setSecondsLeft] = useState(timeLimit)
+  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(remainingMs / 1000))
   const inputRef = useRef(input)
   const submittedRef = useRef(false)
+  const startedAtRef = useRef(null)
   const onSubmitRef = useRef(onSubmit)
   useEffect(() => {
     onSubmitRef.current = onSubmit
@@ -24,13 +26,15 @@ export default function QuestionRound({ question, timeLimit, onSubmit }) {
   function submit() {
     if (submittedRef.current) return
     submittedRef.current = true
-    onSubmitRef.current(parseGuess(inputRef.current))
+    const elapsed = startedAtRef.current === null ? 0 : performance.now() - startedAtRef.current
+    onSubmitRef.current(parseGuess(inputRef.current), Math.min(timeLimit * 1000, Math.round(elapsed)))
   }
 
   useEffect(() => {
-    const deadline = Date.now() + timeLimit * 1000
+    startedAtRef.current = performance.now()
+    const deadline = performance.now() + remainingMs
     const id = setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000))
       setSecondsLeft(left)
       if (left === 0) {
         clearInterval(id)
@@ -40,7 +44,7 @@ export default function QuestionRound({ question, timeLimit, onSubmit }) {
     return () => clearInterval(id)
     // submit läser bara refs, så effekten behöver inte köras om
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLimit])
+  }, [remainingMs])
 
   function handleChange(e) {
     // Tillåt bara siffror, mellanslag och ett decimaltecken
@@ -54,7 +58,6 @@ export default function QuestionRound({ question, timeLimit, onSubmit }) {
     submit()
   }
 
-  const Icon = question.icon
   const canSubmit = parseGuess(input) !== null
   const urgency = secondsLeft <= 5 ? "danger" : secondsLeft <= 10 ? "warning" : "calm"
 
@@ -65,7 +68,7 @@ export default function QuestionRound({ question, timeLimit, onSubmit }) {
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/12">
           <div
             className={`timer-bar timer-bar--${urgency} h-full origin-left rounded-full`}
-            style={{ animationDuration: `${timeLimit}s` }}
+            style={{ animationDuration: `${remainingMs}ms` }}
           />
         </div>
         <span
@@ -81,7 +84,7 @@ export default function QuestionRound({ question, timeLimit, onSubmit }) {
       <section className="panel flex min-h-72 flex-col p-8 sm:min-h-96 sm:p-10">
         <h2 className="font-orbitron text-2xl font-bold text-[#ffd58a] sm:text-4xl">{question.title}</h2>
         <p className="mt-4 text-lg leading-relaxed text-indigo-50 sm:text-2xl">{question.question}</p>
-        <Icon aria-hidden className="mt-auto size-24 self-start pt-6 text-indigo-200/60 sm:size-32" strokeWidth={1.25} />
+        <QuestionImage key={question.id} question={question} />
       </section>
 
       {/* Gissning */}

@@ -4,7 +4,7 @@ import { formatAmount } from "@/lib/format"
 import { MAX_TOTAL, zoneFor } from "@/lib/scoring"
 
 // Tillfällig slutskärm tills den riktiga resultatsidan (Figma "Post game") är byggd.
-export default function RoundSummary({ answers, onRestart }) {
+export default function RoundSummary({ answers, onRestart, onPlayAgain, restarting = false, restartError = null }) {
   const total = answers.reduce((sum, a) => sum + a.score, 0)
   const zone = zoneFor(total)
 
@@ -44,7 +44,11 @@ export default function RoundSummary({ answers, onRestart }) {
         ))}
       </ul>
 
-      <HazardButton className="mt-10" onClick={onRestart}>
+      {onPlayAgain && <HazardButton className="mt-10" onClick={onPlayAgain} disabled={restarting}>
+        {restarting ? "Starting…" : "Play again (local test)"}
+      </HazardButton>}
+      {restartError && <p role="alert" className="mt-4 text-indigo-50">Could not start a new test session. Please try again.</p>}
+      <HazardButton className="mt-6" onClick={onRestart} disabled={restarting}>
         Back to start
       </HazardButton>
     </main>
