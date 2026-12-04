@@ -44,19 +44,26 @@
   - Rutorna på spelsidan använder klassen `.panel` (nästan svart glas med tunn bärnstenskant) så att de matchar hålets färger. Text: rubrik `#ffd58a`, brödtext indigo-50, etiketter indigo-200; alla AAA-kontrast.
   - Frågorna i `src/data/questions.js` är 5 platshållare med ungefärliga svar, och **alla handlar om vikt** (beslut 2026-12-01): myra, hönsägg, blåval, ISS och Eiffeltornet. Samma ordning varje gång (ingen dagsslump än).
   - Poäng och avslöjande: `Game.jsx` har faserna `question` → `reveal` per fråga. `components/RevealCard.jsx` visar rätt svar, gissning, poäng och ny zon; en dold `aria-live`-text läser upp resultatet. Rubrikraden visar totalpoängen. Frågekortets knapp heter "Submit guess".
-  - Kamerazoom i `OrbitBackdrop.jsx`: `distance` = totalpoäng / 500. Raketens "världsradie" går 1,3 → 11 hålradier medan scenen (hål, partiklar, banor i `.orbit-scene`) skalas ner (zoom ≈ 1 → 0,27), så raketen på skärmen bara flyttar 1,3 → 3 hålradier och alltid syns. Banorna är zongränserna. Kort motoreffekt (`.orbit-boost`) vid varje förflyttning. Med rörelse av (inställningen eller "minska rörelse") hoppar allt direkt.
+  - Kamerazoom i `OrbitBackdrop.jsx`: `distance` = totalpoäng / 500. Raketens "världsradie" går 1,3 → 11 hålradier medan scenen (hål, partiklar, banor i `.orbit-scene`) skalas ner (zoom ≈ 1 → 0,27), så raketen på skärmen bara flyttar 1,3 → 3 hålradier och alltid syns. Banorna är zongränserna. De roterar långsamt (innersta fortast, varannan åt motsatt håll, hastigheten följer `--fx-speed`). Gränser som raketen har passerat lyser bärnstensgula (`.is-passed`), och nästa gräns pulserar svagt (`.is-next`, skalas av `--fx-pulse`). Rotationen pausas när rörelse är av. Kort motoreffekt (`.orbit-boost`) vid varje förflyttning. Med rörelse av (inställningen eller "minska rörelse") hoppar allt direkt.
   - `src/pages/RoundSummary.jsx` är en tillfällig slutskärm: totalpoäng, uppnådd zon och poäng per fråga. Den riktiga resultatsidan (Figma "Post game") saknas.
   - **Inställningssida** `src/pages/Settings.jsx` med fyra reglage (0–100 %): Particles, Blinking lights, Motion, Glow, förvalen Low/Medium/High, Reset och en brytare för automatisk prestanda. Värdena hanteras av `components/SettingsProvider.jsx` (kontext i `lib/settings-context.js`), sparas i `localStorage` (`zorbit.settings.v1`, bara när användaren ändrar något) och sätts som CSS-variabler `--fx-pulse`, `--fx-motion`, `--fx-glow` (se början av hålets CSS i `index.css`). Partikelantalet skickas som prop till `Particles`. Utan sparade val gäller OS-inställningen "minska rörelse": då startar partiklar, blinkande ljus och rörelse på 0 %. Rörelse 0 % pausar animationerna via `data-fx-motion="off"` på `<html>`. Pulsen skalas i keyframes (vid 0 % står ljuset still på ett mittvärde); nya animationer som blinkar eller rör sig bör använda variablerna.
 - Typsnitt installerade: Orbitron Variable (rubrik, `font-orbitron`), Space Grotesk Variable (brödtext, `font-grotesk`) och Geist Variable.
 
-## 5. Data och valuta
-*Planerat, inget av detta finns i koden än.*
-- **Föremålsdata:** handskriven JSON-lista med föremål och priser, märkta med källa och årtal. Datumet används som slumpfrö så att alla får samma runda.
-- **Basvaluta:** rätt pris sparas i SEK eller EUR (ej avgjort).
-- **Visning:** priser visas och gissas i användarens valuta, omräknade med dagens kurs och avrundade till rimliga tal.
-- **Växelkurs:** hämtas en gång per dag och cachas (Frankfurter API, gratis, ingen nyckel).
-- **Land/valuta:** gissas via `navigator.languages` + `Intl.Locale`, eller via serverns landsheader (t.ex. Vercel/Cloudflare). Manuell valutaväljare som reserv.
-- Formatering med `Intl.NumberFormat`.
+## 5. Data och backend (Supabase)
+*Beslutat 2026-12-02: Supabase är backend. Paketet `@supabase/supabase-js` och klienten `src/lib/supabase.js` finns; den är inte kopplad till spelet än (frågorna kommer fortfarande från `src/data/questions.js`). Valuta/pris är inte längre aktuellt eftersom alla frågor handlar om vikt.*
+- **Nycklar:** `.env.local` (eller `.env`, ignoreras av git) med `VITE_SUPABASE_URL` och `VITE_SUPABASE_ANON_KEY` (publika nyckeln). Mall i `.env.example`. Aldrig secret-/service_role-nyckel i `VITE_`-variabler. Vid hosting måste variablerna läggas in i hostens miljöinställningar.
+- **Inloggning:** Supabase anonym inloggning (`signInAnonymously`), inga konton krävs. Måste slås på i Supabase. Byggt: `src/lib/api.js` (`ensureSession`, `getMyProfile`, `saveDisplayName`); `App.jsx` hämtar profilen vid start.
+- **Visningsnamn (byggt):** första gången (när `profiles.display_name` är tomt) visar `App.jsx` sidan `src/pages/ChooseName.jsx` (2–20 tecken) innan startsidan. Misslyckas hämtningen av profilen släpps spelaren in ändå (ska ändras senare). Namnen är inte unika och har inget filter. Längdregeln bör också finnas som SQL-spärr (`display_name_length`). Användare som skapades innan triggern fanns saknar profilrad och måste fyllas på med `insert into public.profiles (id) select id from auth.users on conflict do nothing;`.
+- **Tabeller (planerade):**
+  - `profiles` (1:1 med `auth.users`, skapas av trigger).
+  - `questions` (prompt, `answer_value`, `unit` mg/g/kg/ton, `image_path`, `alt_text`, `fun_fact`, `active`). Fast enhet per fråga, ingen omräkning till basenhet.
+  - `daily_rounds` (datum, position 1–5, fråga). Gör historiken stabil i stället för datum som slumpfrö.
+  - `guesses` (en rad per användare och fråga, `guess_value`, `score`).
+  - `daily_results` (totalpoäng per användare och dag; underlag för normalfördelningen).
+- **Funktioner (RPC, security definer):** `get_todays_round()` (frågor utan svar), `submit_guess()` (poängen räknas på servern, returnerar rätt svar), `get_distribution(date)` (medel, standardavvikelse, histogram), `get_streak()`. Streak sparas inte.
+- **RLS:** `questions` och `daily_rounds` är stängda för klienten (annars kan man läsa svaret i förväg). `profiles`, `guesses` och `daily_results` läser man bara sina egna rader i, och skrivning sker bara via `submit_guess`.
+- Dagens datum räknas i UTC. SQL-schemat är inte kört i Supabase än och ligger inte i repot.
+- Bilder: Supabase Storage-bucket `question-images` (publik läsning).
 
 ## 6. Beslutat vs. föreslaget vs. avvisat
 **Beslutat**
@@ -96,6 +103,5 @@
 **Produkt**
 - Visningen per fråga: vilket av de åtta alternativen väljs?
 - Zonnamn och utomjordingens kommentarer är förslag. Ska zonerna heta något annat (t.ex. Spaghettifiering)?
-- Basvaluta: SEK eller EUR?
-- Backend/hosting? Delning, topplista och streak kräver sannolikt lagring; inget är valt.
+- Hosting? (Backend är Supabase, se sektion 5.) Delning och topplista är inte designade än.
 - Vad ska "Topplista" jämföra (vänner, alla)? Behövs konton?
