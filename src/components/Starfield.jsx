@@ -1,67 +1,101 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from "react";
+import { useSettings } from "@/lib/settings-context";
 
-// Statiskt stjärnfält på en <canvas>. Ritas bara om när storleken ändras (ingen animationsloop).
-// Stjärnorna slumpas med ett fast frö och relativa positioner, så de står kvar på samma
-// ställe när fönstret ändrar storlek.
-const DENSITY = 1 / 2600 // stjärnor per pixel (CSS-pixlar)
-const TINTS = ["255,255,255", "205,220,255", "255,236,210", "190,205,255"]
+// Stjärnfält på en <canvas> där stjärnorna blinkar svagt.
+// Hur mycket de blinkar styrs av reglaget "Blinking lights" på inställningssidan.
+const DENSITY = 1 / 2600; // stjärnor per pixel (CSS-pixlar)
+const TINTS = ["255,255,255", "205,220,255", "255,236,210", "190,205,255"];
 
-// Liten deterministisk slumpgenerator (mulberry32)
+// Liten deterministisk slumpgenerator (mulberry32), kopierad rakt av från
+// https://stackoverflow.com/a/47593316/1033581. Används för att generera stjärnornas
+// positioner och blinkande.
 function seeded(seed) {
   return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 export default function Starfield({ seed = 7, className = "" }) {
-  const ref = useRef(null)
+  const ref = useRef(null);
+  const { values } = useSettings();
+  const blink = values.pulse / 100; // 0 = ingen blink, 1 = full blink
 
   useEffect(() => {
-    const canvas = ref.current
-    const ctx = canvas.getContext("2d")
+    const canvas = ref.current;
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let animationId = 0;
 
-    const draw = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = canvas.clientWidth
-      const h = canvas.clientHeight
-      canvas.width = w * dpr
-      canvas.height = h * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, w, h)
+    // Skapa stjärnorna (när sidan laddas och när fönstret ändrar storlek)
+    const createStars = () => {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
 
-      const rand = seeded(seed)
-      const count = Math.round(w * h * DENSITY)
+      const rand = seeded(seed);
+      const count = Math.round(canvas.width * canvas.height * DENSITY);
+      stars = [];
+
       for (let i = 0; i < count; i++) {
-        const x = rand() * w
-        const y = rand() * h
-        // De flesta stjärnor är små och svaga, några få stora och ljusa
-        const big = rand() < 0.04
-        const r = big ? 1.1 + rand() * 0.9 : 0.3 + rand() * 0.8
-        const alpha = big ? 0.85 + rand() * 0.15 : 0.25 + rand() * 0.55
-        const tint = TINTS[Math.floor(rand() * TINTS.length)]
-
-        if (big) {
-          const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 5)
-          glow.addColorStop(0, `rgba(${tint},${alpha * 0.35})`)
-          glow.addColorStop(1, `rgba(${tint},0)`)
-          ctx.fillStyle = glow
-          ctx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10)
-        }
-        ctx.fillStyle = `rgba(${tint},${alpha})`
-        ctx.beginPath()
-        ctx.arc(x, y, r, 0, Math.PI * 2)
-        ctx.fill()
+        stars.push({
+          x: rand() * canvas.width,
+          y: rand() * canvas.height,
+          size: 0.5 + rand() * 1.5,
+          brightness: 0.3 + rand() * 0.6,
+          tint: TINTS[Math.floor(rand() * TINTS.length)],
+          blinkPhase: rand() * Math.PI * 2,
+          speed: 0.5 + rand() * 1.5,
+          moveX: (rand() - 0.5) * 0.2, // Liten horisontell rörelse
+          moveY: (rand() - 0.5) * 0.2, // Liten vertikal rörelse
+        });
       }
-    }
+    };
 
-    draw()
-    const observer = new ResizeObserver(draw)
-    observer.observe(canvas)
-    return () => observer.disconnect()
-  }, [seed])
+    // Rita alla stjärnor, ca 60 gånger per sekund
+    const drawStars = (time) => {
+      const seconds = time / 1000;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none h-full w-full ${className}`} />
+      for (const star of stars) {
+        star.x += star.moveX;
+        star.y += star.moveY;
+
+        if (star.x < 0) star.x = canvas.width;
+        if (star.x > canvas.width) star.x = 0;
+        if (star.y < 0) star.y = canvas.height;
+        if (star.y > canvas.height) star.y = 0;
+
+        const wave = (Math.sin(seconds * star.speed + star.blinkPhase) + 1) / 2;
+        const light = star.brightness * (1 - 0.5 * blink * wave);
+
+        ctx.fillStyle = `rgba(${star.tint}, ${light})`;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      animationId = requestAnimationFrame(drawStars);
+    };
+
+    createStars();
+    animationId = requestAnimationFrame(drawStars);
+    const observer = new ResizeObserver(createStars);
+    observer.observe(canvas);
+
+    // Städa upp när komponenten försvinner från sidan
+    return () => {
+      cancelAnimationFrame(animationId);
+      observer.disconnect();
+    };
+  }, [seed, blink]);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className={`pointer-events-none h-full w-full ${className}`}
+    />
+  );
 }
