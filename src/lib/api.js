@@ -41,3 +41,36 @@ export async function saveDisplayName(displayName) {
 	if (error) throw error
 	return data
 }
+
+export async function getTodaysRound() {
+	await ensureSession()
+	const { data, error } = await supabase.rpc("get_todays_round")
+	if (error) throw error
+	
+	return data.map((row) => ({
+		id: row.out_question_id,
+		title: row.out_title,
+		question: row.out_prompt,
+		unit: row.out_unit,
+		imagePath: row.out_image_path,
+		altText: row.out_alt_text,
+	}))
+}
+
+export async function submitGuess(questionId, value, timeMs) {
+	await ensureSession()
+	const { data, error } = await supabase.rpc("submit_guess", {
+		p_question_id: questionId,
+		p_value: value, // null om obesvarad
+		p_time_ms: timeMs,
+	})
+	if (error) throw error
+
+	const row = data[0] // funktionen returnerar en tabell med en rad
+	return {
+		score: row.out_score,
+		answer: row.out_answer_value,
+		unit: row.out_unit,
+		funFact: row.out_fun_fact,
+	}
+}
