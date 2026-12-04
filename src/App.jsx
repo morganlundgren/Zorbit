@@ -115,7 +115,7 @@ export default function App() {
     <Home
       muted={muted}
       onToggleMute={toggleMute}
-      onStart={() => handleNavigate("game")}
+      onStart={() => handleNavigate(gameState?.status==="completed"? "summary" : "game")}
       onNavigate={handleNavigate}
     />
   )
