@@ -7,15 +7,61 @@ import Game from "@/pages/Game"
 import RoundSummary from "@/pages/RoundSummary"
 import Settings from "@/pages/Settings"
 
+const SCREEN_STORAGE_KEY = "zorbit.screen.v1"
+const SOUND_STORAGE_KEY = "zorbit.muted.v1"
+
+function loadScreen() {
+
+	try {
+		const saved = localStorage.getItem(SCREEN_STORAGE_KEY)
+
+		if (["home", "game", "summary", "settings"].includes(saved)) {
+			// sidan hämtas på nytt från Supabase.
+			return saved === "summary" ? "game" : saved
+		}
+		return "home"
+	} catch {
+		return "home"
+	}
+}
+
+// läser om ljudet var avstängt senast eller inte
+function loadMuted() {
+	try {
+		return localStorage.getItem(SOUND_STORAGE_KEY) === "true"
+	} catch {
+		return false
+	}
+}
+
 // Enkel skärmväxling tills vi behöver riktig routing: home → game → summary, samt settings från menyn.
 export default function App() {
-	const [screen, setScreen] = useState("home")
+	const [screen, setScreen] = useState(loadScreen)
 	const [answers, setAnswers] = useState([])
-	const [muted, setMuted] = useState(false)
+	const [muted, setMuted] = useState(loadMuted)
 	const toggleMute = () => setMuted((m) => !m)
 	const [nameStatus, setNameStatus] = useState("loading") // "loading", "needed", "ready"
 	const [restarting, setRestarting] = useState(false)
 	const [restartError, setRestartError] = useState(null)
+
+	// hämtar automatisk sparade screen 
+	useEffect(() => {
+		try {
+			localStorage.setItem(SCREEN_STORAGE_KEY, screen)
+		} catch {
+			// fungerar även om lokal lagring inte är tillgänglig.
+		}
+	}, [screen])
+
+	// spara ljudinställningen
+	useEffect(() => {
+		try {
+			localStorage.setItem(SOUND_STORAGE_KEY, String(muted))
+		} catch {
+			// fungerar även om lokal lagring inte är tillgänglig.
+		}
+	}, [muted])
+
 
 	async function playAgain() {
 		if (restarting) return

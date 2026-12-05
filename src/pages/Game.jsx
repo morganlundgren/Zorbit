@@ -42,13 +42,22 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
         setRoundDate(snapshot.date)
         setQuestions(round)
         setAnswers(completed)
-        if (completed.length === QUESTION_COUNT) {
+
+        if (snapshot.active_question_id == null && completed.length > 0) {
+          const lastCompleted= completed[completed.length -1]
+          const lastIndex= round.findIndex((q) => q.id=== lastCompleted.question.id)
+          setIndex(lastIndex)
+          setStatus("reveal")
+          return
+          /*
           onFinishRef.current(completed)
           return
+          */
         }
         const nextIndex = round.findIndex((q) => q.result === null)
         setIndex(nextIndex)
         setStatus("starting")
+
         try {
           const remaining = await startDailyQuestion(snapshot.date, round[nextIndex].id)
           if (!cancelled) {
