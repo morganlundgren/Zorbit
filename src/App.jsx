@@ -10,19 +10,31 @@ import Settings from "@/pages/Settings"
 const SCREEN_STORAGE_KEY = "zorbit.screen.v1"
 const SOUND_STORAGE_KEY = "zorbit.muted.v1"
 
+/*
 function loadScreen() {
+    return "home"
+}
+*/
 
-	try {
-		const saved = localStorage.getItem(SCREEN_STORAGE_KEY)
+// återställer senaste sidan vid omladdning
+// men visar startsidan först om applikationen startas om
+// och klickar man på start-knappen så går den till där spelaren var senast
+function loadScreen() {
+    try {
+		// lagrar vilken sida spelaren var senast på
+        const saved = localStorage.getItem(SCREEN_STORAGE_KEY)
+        const isReload = sessionStorage.getItem("zorbit.session.v1") === "active"
+        if (isReload && ["home", "game", "summary", "settings"].includes(saved)) {
+            return saved === "summary" ? "game" : saved
+        }
 
-		if (["home", "game", "summary", "settings"].includes(saved)) {
-			// sidan hämtas på nytt från Supabase.
-			return saved === "summary" ? "game" : saved
-		}
-		return "home"
-	} catch {
-		return "home"
-	}
+		// sessionStorage avgör om sidan laddas om i webbläsarsession
+		// för ny applikationsstart visas alltid startsidan "Home"
+        sessionStorage.setItem("zorbit.session.v1", "active")
+        return "home"
+    } catch {
+        return "home"
+    }
 }
 
 // läser om ljudet var avstängt senast eller inte
