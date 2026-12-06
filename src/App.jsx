@@ -7,6 +7,8 @@ import Game from "@/pages/Game"
 import RoundSummary from "@/pages/RoundSummary"
 import Settings from "@/pages/Settings"
 
+import ShipSelection from "@/pages/ShipSelection"
+
 const SCREEN_STORAGE_KEY = "zorbit.screen.v1"
 const SOUND_STORAGE_KEY = "zorbit.muted.v1"
 
@@ -24,7 +26,7 @@ function loadScreen() {
 		// lagrar vilken sida spelaren var senast på
         const saved = localStorage.getItem(SCREEN_STORAGE_KEY)
         const isReload = sessionStorage.getItem("zorbit.session.v1") === "active"
-        if (isReload && ["home", "game", "summary", "settings"].includes(saved)) {
+        if (isReload && ["home", "game", "summary", "settings", "ships"].includes(saved)) {
             return saved === "summary" ? "game" : saved
         }
 
@@ -132,6 +134,10 @@ export default function App() {
 
 	if (screen === "settings") {
 		return <Settings muted={muted} onToggleMute={toggleMute} onNavigate={setScreen} />
+	}
+
+	if(screen=== "ships"){
+		return <ShipSelection muted={muted} onToggleMute={toggleMute} onNavigate={setScreen}/>
 	}
 
 	return <Home muted={muted} onToggleMute={toggleMute} onStart={() => setScreen("game")} onNavigate={setScreen} />

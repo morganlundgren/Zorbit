@@ -5,6 +5,9 @@ import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
+import ship2Image from "@/assets/ship2.png";
+
+
 // Kamerazoom: raketen färdas långt ut i "världen" men stannar nära samma ställe på skärmen,
 // eftersom scenen (hål, partiklar, banor) krymper. Alla radier är i hålradier (hålet = 1).
 // distance 0 → 1 motsvarar totalpoäng 0 → MAX_TOTAL.
@@ -28,7 +31,7 @@ const PARTICLE_SCALE = 0.8;
 // Skeppet är en PNG (src/assets/ship.png) som pekar uppåt, bort från hålet. Motorlågan är en liten SVG
 // som ligger bakom och sticker ut under skeppet; det varma kantljuset från hålet läggs på med en
 // CSS-skugga (se ".orbit-rocket__ship" i index.css).
-function RocketShip() {
+function RocketShip({ship}) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const plume = `${id}-plume`;
   const halo = `${id}-halo`;
@@ -63,7 +66,7 @@ function RocketShip() {
       </svg>
       <img
         className="orbit-rocket__ship"
-        src={shipImage}
+        src={ship === "ship2" ? ship2Image : shipImage}
         alt=""
         draggable={false}
       />
@@ -76,6 +79,10 @@ function RocketShip() {
 // senare ska den styras av hur bra spelaren gissar. Stilar under ".orbit-" i index.css.
 export default function OrbitBackdrop({ distance = 0 }) {
   const d = Math.min(1, Math.max(0, distance));
+  
+  // läser användarens val vilket skepp valdes
+  const selectedShip= localStorage.getItem("zorbit.selectedShip") || "ship"
+
   const rocketR = worldRadius(d);
   const zoom = screenRadius(d) / rocketR;
   const { particleCount } = useSettings(); // styrs av reglagen på inställningssidan
@@ -119,7 +126,7 @@ export default function OrbitBackdrop({ distance = 0 }) {
           {/* Ny key vid varje förflyttning startar om motoreffekten (ingen effekt vid start) */}
           <div key={d} className={d > 0 ? "orbit-boost" : undefined}>
             <div className="orbit-boost__glow" />
-            <RocketShip />
+            <RocketShip ship={selectedShip} />
           </div>
         </div>
       </div>

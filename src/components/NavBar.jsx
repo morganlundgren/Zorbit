@@ -21,9 +21,8 @@ export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
               e.preventDefault()
               if (screen) onNavigate?.(screen)
             }}
-            className={`text-lg transition-colors hover:text-white sm:text-2xl ${
-              screen && screen === active ? "text-white" : "text-indigo-200"
-            }`}
+            className={`text-lg transition-colors hover:text-white sm:text-2xl ${screen && screen === active ? "text-white" : "text-indigo-200"
+              }`}
           >
             {label}
           </a>
@@ -38,9 +37,22 @@ export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
         >
           {muted ? <VolumeX className="size-9" /> : <Volume2 className="size-9" />}
         </button>
+
+        {/*
         <button type="button" aria-label="How to play" className="transition-colors hover:text-white">
           <CircleQuestionMark className="size-9" />
         </button>
+        */}
+
+        <button
+          type="button"
+          aria-label="Choose your ship"
+          onClick={() => onNavigate?.("ships")}
+          className="transition-colors hover:text-white"
+        >
+          <CircleQuestionMark className="size-9" />
+        </button>
+
       </div>
     </header>
   )
