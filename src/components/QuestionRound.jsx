@@ -102,7 +102,7 @@ export default function QuestionRound({ question, timeLimit, remainingMs = timeL
         <span className="shrink-0 font-orbitron text-2xl font-semibold text-[#ffd58a] sm:text-3xl">{question.unit}</span>
       </label>
 
-      <HazardButton type="submit" disabled={!canSubmit} className="self-center sm:self-start">
+      <HazardButton type="submit" disabled={!canSubmit} className="self-center">
         Submit guess
       </HazardButton>
     </form>

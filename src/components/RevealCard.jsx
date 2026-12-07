@@ -31,7 +31,7 @@ export default function RevealCard({ question, guess, score, zone, reachedNewZon
         )}
       </section>
 
-      <HazardButton autoFocus onClick={onNext} className="self-center sm:self-start">
+      <HazardButton autoFocus onClick={onNext} className="self-center">
         {isLast ? "See results" : "Next item"}
       </HazardButton>
     </div>
