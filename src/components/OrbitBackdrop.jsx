@@ -37,7 +37,7 @@ function RocketShip({ship}) {
   const halo = `${id}-halo`;
 
   return (
-    <div className="orbit-rocket">
+    <div className={ship === "ship2" ? "orbit-rocket orbit-rocket--ship2" : "orbit-rocket"}>
       <svg className="orbit-rocket__flame" viewBox="-12 0 24 44">
         <defs>
           <linearGradient

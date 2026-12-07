@@ -648,6 +648,11 @@
   animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite
     alternate;
 }
+/* Piratskeppet: lågan börjar längre ner, så att skeppet sitter högre upp ovanför den */
+.orbit-rocket--ship2 .orbit-rocket__flame {
+  top: 88%;
+  left: 33%; /* mitt emellan de två rören på aktern */
+}
 @keyframes rocket-strain {
   0%,
   100% {
