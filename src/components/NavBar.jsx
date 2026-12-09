@@ -1,4 +1,5 @@
-import { CircleQuestionMark, Volume2, VolumeX } from "lucide-react"
+import { Volume2, VolumeX } from "lucide-react" // CircleQuestionMark behövs om "How to play"-knappen aktiveras igen
+import RocketIcon from "@/components/RocketIcon"
 
 const NAV_ITEMS = [
   { label: "Home", screen: "home" },
@@ -47,10 +48,12 @@ export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
         <button
           type="button"
           aria-label="Choose your ship"
+          aria-current={active === "ships" ? "page" : undefined}
           onClick={() => onNavigate?.("ships")}
-          className="transition-colors hover:text-white"
+          // Genomskinligheten ligger på hela knappen (inte på färgen) så att överlappande streck i ikonen inte syns som ljusare fläckar
+          className={`text-white transition-opacity hover:opacity-100 ${active === "ships" ? "opacity-100" : "opacity-60"}`}
         >
-          <CircleQuestionMark className="size-9" />
+          <RocketIcon />
         </button>
 
       </div>

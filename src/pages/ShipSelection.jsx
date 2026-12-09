@@ -3,30 +3,18 @@ import { useState } from "react"
 import HoleBackdrop from "@/components/HoleBackdrop"
 import NavBar from "@/components/NavBar"
 import HazardButton from "@/components/HazardButton"
-
-const SHIPS = [
-  {
-    id: "ship",
-    name: "Rocket",
-    image: "/src/assets/ship.png",
-    description: "Your classic space rocket.",
-  },
-  {
-    id: "ship2",
-    name: "Boat",
-    image: "/src/assets/ship2.png",
-    description: "Explore the universe by boat.",
-  },
-]
+import { SHIPS, SHIP_STORAGE_KEY, loadSelectedShip } from "@/lib/ships"
 
 export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
-  const [selectedShip, setSelectedShip] = useState(
-    () => localStorage.getItem("zorbit.selectedShip") || "ship",
-  )
+  const [selectedShip, setSelectedShip] = useState(() => loadSelectedShip().id)
 
   function chooseShip(shipId) {
     setSelectedShip(shipId)
-    localStorage.setItem("zorbit.selectedShip", shipId)
+    try {
+      localStorage.setItem(SHIP_STORAGE_KEY, shipId)
+    } catch {
+      // valet gäller ändå tills sidan laddas om
+    }
   }
 
   return (
