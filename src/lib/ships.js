@@ -1,7 +1,7 @@
 // Skeppen som spelaren kan välja mellan. Bilderna importeras (inte sökvägar som strängar) så att
 // Vite tar med dem i bygget; "/src/assets/..." finns bara i dev-servern.
 import shipModelImage from "@/assets/shipModel.png"
-import boatImage from "@/assets/boatSelectionIcon.png"
+import boatImage from "@/assets/boatModel.png"
 
 export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
 

@@ -5,7 +5,7 @@ import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
-import boatImage from "@/assets/boatSelectionIcon.png";
+import boatImage from "@/assets/boatModel.png";
 
 
 // Kamerazoom: raketen färdas långt ut i "världen" men stannar nära samma ställe på skärmen,

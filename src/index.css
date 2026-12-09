@@ -650,8 +650,9 @@
 }
 /* Piratskeppet: lågan börjar längre ner, så att skeppet sitter högre upp ovanför den */
 .orbit-rocket--ship2 .orbit-rocket__flame {
-  top: 80%;
+  top: 74%;
   left: 28%; /* mitt emellan de två rören på aktern */
+  rotate: 6deg; /* vrider lågan lite åt höger (medsols) */
 }
 /* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
    Rutan behåller stående proportioner (204:269) så att lågans placering ovan fortfarande stämmer. */
