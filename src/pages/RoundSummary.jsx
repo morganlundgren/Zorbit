@@ -32,6 +32,7 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
       <h1 className="font-orbitron text-4xl font-bold text-indigo-50 sm:text-5xl">Round complete</h1>
 
       <section className="panel mt-8 flex w-full max-w-xl flex-col items-center gap-2 px-6 py-6 text-center">
+        <p className="panel__label mb-2 w-full">Flight log</p>
         <p className="font-orbitron text-5xl font-bold text-[#ffd58a]">
           {total} <span className="text-2xl text-indigo-200">/ {MAX_TOTAL} pts</span>
         </p>

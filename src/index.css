@@ -460,8 +460,9 @@
   transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-/* Banorna täcker RINGS_SPAN (10) hålradier åt varje håll = 10 håldiametrar totalt */
-.orbit-rings {
+/* Zonbanden täcker ZONES_SPAN (10) hålradier åt varje håll = 10 håldiametrar totalt.
+   Gradienten står still; bara opaciteten tonas när raketen når Free Space. */
+.orbit-zones {
   position: absolute;
   left: 0;
   top: 0;
@@ -469,54 +470,90 @@
   height: calc(var(--hole-d) * 10);
   translate: -50% -50%;
   overflow: visible;
+  transition: opacity 2.4s ease;
 }
-.orbit-rings circle {
+/* Passerade zongränser ligger kvar i bärnsten, svagare än målet */
+.orbit-zones__passed {
   fill: none;
-  stroke: #dedfdab0;
-  stroke-width: 1.5px;
-  stroke-dasharray: 5 4;
-  vector-effect: non-scaling-stroke;
-  /* Cirklarna har mitten i (0,0), så de roterar runt hålet.
-     Inre banor snurrar fortare; varannan åt andra hållet */
-  transform-origin: 0 0;
-  animation: orbit-spin calc((180s + var(--i) * 90s) / var(--fx-speed)) linear
-    infinite;
-  will-change: transform;
-  transition:
-    stroke 1.2s ease,
-    opacity 1.2s ease;
-}
-.orbit-rings circle:nth-child(even) {
-  animation-direction: reverse;
-}
-/* Passerade zongränser lyser i hålets bärnstensfärg */
-.orbit-rings circle.is-passed {
   stroke: #ffd58a;
-  opacity: 0.55;
+  stroke-width: 1px;
+  stroke-opacity: 0.4;
+  vector-effect: non-scaling-stroke;
+  animation: fade-in 1.2s ease both;
 }
-/* Nästa gräns (målet) pulserar svagt; pulsen skalas av --fx-pulse */
-.orbit-rings circle.is-next {
-  stroke: #fff1c9;
+/* Nästa zongräns: en tunn hel linje som tonar in och pulserar svagt (skalas av --fx-pulse) */
+.orbit-zones__next {
+  fill: none;
+  stroke: #ffd58a;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
   animation:
-    orbit-spin calc((180s + var(--i) * 90s) / var(--fx-speed)) linear infinite,
-    ring-pulse 2.4s ease-in-out infinite;
-}
-.orbit-rings circle.is-next:nth-child(even) {
-  animation-direction: reverse, normal;
-}
-
-@keyframes orbit-spin {
-  to {
-    rotate: 360deg;
-  }
+    fade-in 1.2s ease both,
+    ring-pulse 2.4s ease-in-out 1.2s infinite;
 }
 @keyframes ring-pulse {
   0%,
   100% {
-    opacity: calc(0.9 - 0.4 * var(--fx-pulse));
+    opacity: calc(0.75 - 0.35 * var(--fx-pulse));
   }
   50% {
-    opacity: 0.9;
+    opacity: 0.75;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Etikett vid nästa gräns, t.ex. "ACCRETION DISK · 100". Den ligger i .orbit-angle (vriden -48°)
+   och vrids tillbaka så att texten står rakt; den sitter till höger om raketens väg. */
+.orbit-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  rotate: 48deg;
+  translate: 14px -50%;
+  white-space: nowrap;
+  font-family: var(--font-orbitron);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ffd58a;
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+  animation: fade-in 1.2s ease both;
+}
+
+/* Free Space (bara möjligt på sista frågan): hålet släpper taget. Zonerna och partiklarna bleknar,
+   och när förflyttningen är klar (1,6 s) tänder raketen motorn och flyger iväg, bort från hålet. */
+.orbit-particles {
+  transition: opacity 2.4s ease;
+}
+.orbit-anchor.is-free .orbit-zones,
+.orbit-anchor.is-free .orbit-particles {
+  opacity: 0.25;
+}
+.orbit-anchor.is-free .orbit-rocket {
+  animation: rocket-escape 2.8s cubic-bezier(0.55, 0, 0.9, 0.4) 1.6s forwards;
+}
+.orbit-anchor.is-free .orbit-rocket__flame {
+  scale: 1.6;
+  transition: scale 0.6s ease 1.4s;
+}
+@keyframes rocket-escape {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  10% {
+    transform: translateY(3px) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120vmax) scale(0.4);
+    opacity: 0;
   }
 }
 
@@ -603,12 +640,30 @@
 :root[data-fx-motion="off"] .orbit-boost__glow {
   animation: none;
 }
-:root[data-fx-motion="off"] .orbit-rings circle {
-  animation-play-state: paused;
+:root[data-fx-motion="off"] .orbit-zones__next,
+:root[data-fx-motion="off"] .orbit-zones__passed,
+:root[data-fx-motion="off"] .orbit-label {
+  animation: none;
+}
+/* Utan rörelse försvinner raketen direkt i stället för att flyga iväg */
+:root[data-fx-motion="off"] .orbit-anchor.is-free .orbit-rocket {
+  animation: none !important;
+  opacity: 0;
+}
+:root[data-fx-motion="off"] .orbit-zones,
+:root[data-fx-motion="off"] .orbit-particles,
+:root[data-fx-motion="off"] .orbit-rocket__flame {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .orbit-rings circle {
+  .orbit-zones__next,
+  .orbit-zones__passed,
+  .orbit-label {
     animation: none;
+  }
+  .orbit-anchor.is-free .orbit-rocket {
+    animation: none;
+    opacity: 0;
   }
   .orbit-scene,
   .orbit-arm {
@@ -716,32 +771,83 @@
   }
 }
 
-/* Panel i spelets tema: nästan svart glas med en tunn varm kant som hålets fotonring.
-   Kontrast mot panelen (≈ #06060c): #eef2ff 18.1:1, #ffd58a 14.6:1, #c7d2fe 13.5:1 (alla AAA),
-   placeholder #8b86a3 5.8:1. Fokusramen #ffb454 11.5:1. */
+/* Panel i cockpit-stil: avfasade hörn (uppe till vänster, nere till höger), tunn varm kant
+   och hörnmarkeringar i de raka hörnen. clip-path klipper bort border/box-shadow, så kanten
+   är elementets egen bakgrund och fyllningen ligger i ::before (1px in). Båda färgerna är
+   täckande, annars skulle kantfärgen lysa igenom fyllningen.
+   Kontrast mot fyllningen #07070d: #eef2ff 18.1:1, #ffd58a 14.6:1, #c7d2fe 13.5:1 (alla AAA),
+   placeholder #8b86a3 5.8:1. Fokuskanten #ffb454 11.5:1.
+   Fungerar inte på <input> (inga pseudoelement): lägg fältet i en wrapper med klassen. */
 .panel {
-  border: 1px solid #ffb45447;
-  border-radius: 1.5rem;
-  background: #07070de6;
-  box-shadow:
-    inset 0 1px 0 #ffd58a1f,
-    0 0 32px #e07a2f14,
-    0 24px 60px #000000b3;
-  backdrop-filter: blur(6px);
+  --cut: 16px;
+  --chamfer: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  --panel-edge: 1px;
+  position: relative;
+  isolation: isolate;
+  background: #4b361d;
+  clip-path: var(--chamfer);
+}
+/* Fyllning med svaga, statiska skanlinjer */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: var(--panel-edge);
+  z-index: -2;
+  background:
+    repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 4px),
+    #07070d;
+  clip-path: var(--chamfer);
+}
+/* Hörnmarkeringar uppe till höger och nere till vänster */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  pointer-events: none;
+  --mark: linear-gradient(#ffb454, #ffb454);
+  background:
+    var(--mark) top right / 14px 2px no-repeat,
+    var(--mark) top right / 2px 14px no-repeat,
+    var(--mark) bottom left / 14px 2px no-repeat,
+    var(--mark) bottom left / 2px 14px no-repeat;
+}
+/* Liten etikett överst i en panel, t.ex. "ITEM 03 // MASS SCAN", med en linje ut mot kanten */
+.panel__label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-orbitron);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #c7d2fe;
+}
+.panel__label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ffb45433;
 }
 .panel--input {
   cursor: text;
-  transition:
-    border-color 150ms,
-    box-shadow 150ms;
+  transition: background-color 150ms;
 }
 .panel--input:focus-within {
-  border-color: #ffb454;
-  box-shadow:
-    0 0 0 2px #ffb454,
-    inset 0 1px 0 #ffd58a1f,
-    0 0 40px #e07a2f33,
-    0 24px 60px #000000b3;
+  --panel-edge: 2px;
+  background: #ffb454;
+}
+/* Mindre inre rutor (t.ex. skeppsvalet): raka hörn i stället för rundade */
+.chamfer-sm {
+  border-radius: 2px;
 }
 
 /* ---------- Inställningar: reglage och brytare ---------- */

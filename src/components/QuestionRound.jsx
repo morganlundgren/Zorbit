@@ -12,7 +12,7 @@ function parseGuess(text) {
 
 // En fråga med nedräkning. Monteras om (via key) för varje ny fråga så att state nollställs.
 // När tiden tar slut skickas det som står i fältet in (null om det är tomt).
-export default function QuestionRound({ question, timeLimit, remainingMs = timeLimit * 1000, onSubmit }) {
+export default function QuestionRound({ question, label, timeLimit, remainingMs = timeLimit * 1000, onSubmit }) {
   const [input, setInput] = useState("")
   const [secondsLeft, setSecondsLeft] = useState(Math.ceil(remainingMs / 1000))
   const inputRef = useRef(input)
@@ -82,6 +82,7 @@ export default function QuestionRound({ question, timeLimit, remainingMs = timeL
 
       {/* Frågekort */}
       <section className="panel flex min-h-72 flex-col p-8 sm:min-h-96 sm:p-10">
+        {label && <p className="panel__label mb-4">{label}</p>}
         <h2 className="font-orbitron text-2xl font-bold text-[#ffd58a] sm:text-4xl">{question.title}</h2>
         <p className="mt-4 text-lg leading-relaxed text-indigo-50 sm:text-2xl">{question.question}</p>
         <QuestionImage key={question.id} question={question} />

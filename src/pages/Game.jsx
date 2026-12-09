@@ -11,7 +11,7 @@ import {
   submitDailyGuess,
 } from "@/lib/api";
 import { formatAmount } from "@/lib/format";
-import { MAX_TOTAL, QUESTION_COUNT, zoneFor } from "@/lib/scoring";
+import { MAX_TOTAL, QUESTION_COUNT, ZONES, zoneFor } from "@/lib/scoring";
 
 const TIME_LIMIT = 30;
 
@@ -123,6 +123,22 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
   const zone = zoneFor(total);
   const latest = status === "reveal" ? answers[answers.length - 1] : null;
 
+  // Item och poäng: visas ovanför både frågekortet och svarskortet
+  const roundStats = questions && (
+    <div className="flex items-center justify-between text-lg text-indigo-200">
+      <span>
+        Item <span className="font-semibold text-white">{index + 1}</span> /{" "}
+        {questions.length}
+      </span>
+      <span>
+        <span className="font-orbitron font-semibold text-[#ffd58a]">
+          {total}
+        </span>{" "}
+        pts
+      </span>
+    </div>
+  );
+
   async function beginQuestion(questionIndex = index) {
     if (submittingRef.current) return;
     submittingRef.current = true;
@@ -216,7 +232,7 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
       </header>
       <p aria-live="polite" className="sr-only">
         {latest &&
-          `Correct answer ${formatAmount(latest.question.answer, latest.question.unit)}. You scored ${latest.score} points. Total ${total} points, ${zone.name}.`}
+          `Correct answer ${formatAmount(latest.question.answer, latest.question.unit)}. You scored ${latest.score} points. Total ${total} points, ${zone.name}.${zone === ZONES[ZONES.length - 1] && zoneFor(total - latest.score) !== zone ? " Escape velocity reached." : ""}`}
       </p>
       <div className="relative z-10 flex flex-1 items-start px-6 py-8 sm:px-[4%]">
         {status === "loading" && (
@@ -245,23 +261,11 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
         )}
         {status === "question" && question && (
           <div className="flex w-full max-w-xl flex-col gap-3">
-            {/* Item och poäng ovanför frågekortet */}
-            <div className="flex items-center justify-between text-lg text-indigo-200">
-              <span>
-                Item{" "}
-                <span className="font-semibold text-white">{index + 1}</span> /{" "}
-                {questions.length}
-              </span>
-              <span>
-                <span className="font-orbitron font-semibold text-[#ffd58a]">
-                  {total}
-                </span>{" "}
-                pts
-              </span>
-            </div>
+            {roundStats}
             <QuestionRound
               key={question.id}
               question={question}
+              label={`Item ${String(index + 1).padStart(2, "0")} // Mass scan`}
               timeLimit={TIME_LIMIT}
               remainingMs={remainingMs}
               onSubmit={handleSubmit}
@@ -318,15 +322,18 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
           </section>
         )}
         {latest && (
-          <RevealCard
-            question={latest.question}
-            guess={latest.guess}
-            score={latest.score}
-            zone={zone}
-            reachedNewZone={zoneFor(total - latest.score) !== zone}
-            isLast={index === questions.length - 1}
-            onNext={handleNext}
-          />
+          <div className="flex w-full max-w-xl flex-col gap-3">
+            {roundStats}
+            <RevealCard
+              question={latest.question}
+              guess={latest.guess}
+              score={latest.score}
+              zone={zone}
+              reachedNewZone={zoneFor(total - latest.score) !== zone}
+              isLast={index === questions.length - 1}
+              onNext={handleNext}
+            />
+          </div>
         )}
       </div>
     </main>

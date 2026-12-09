@@ -39,6 +39,7 @@ export default function ChooseName({ onDone }) {
         onSubmit={handleSubmit}
         className="panel flex w-full max-w-xl flex-col gap-6 p-8 sm:p-10"
       >
+        <p className="panel__label">Pilot ID</p>
         <h1 className="font-orbitron text-2xl font-bold text-[#ffd58a] sm:text-4xl">
           Choose your name
         </h1>
@@ -50,14 +51,17 @@ export default function ChooseName({ onDone }) {
           <span className="text-indigo-200">
             Display name ({MIN_LENGTH}–{MAX_LENGTH} characters)
           </span>
-          <input
-            autoFocus
-            autoComplete="off"
-            maxLength={MAX_LENGTH}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="panel panel--input bg-transparent px-6 py-4 font-orbitron text-2xl text-[#ffd58a] outline-none"
-          />
+          {/* Wrappern bär panelstilen, eftersom <input> inte kan ha pseudoelement */}
+          <span className="panel panel--input flex">
+            <input
+              autoFocus
+              autoComplete="off"
+              maxLength={MAX_LENGTH}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full bg-transparent px-6 py-4 font-orbitron text-2xl text-[#ffd58a] outline-none"
+            />
+          </span>
         </label>
 
         {error && (

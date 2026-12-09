@@ -37,6 +37,7 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
         </p>
 
         <div className="panel mt-8 grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 sm:p-8">
+          <p className="panel__label sm:col-span-2">Hangar</p>
           {SHIPS.map((ship) => {
             const isSelected = selectedShip === ship.id
 
@@ -46,7 +47,7 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => chooseShip(ship.id)}
-                className={`flex flex-col items-center rounded-2xl border p-6 transition-all ${
+                className={`chamfer-sm flex flex-col items-center border p-6 transition-all ${
                   isSelected
                     ? "border-[#ffb454] bg-[#ffb4541a] shadow-[0_0_25px_#ffb45433]"
                     : "border-[#ffb45447] hover:border-[#ffb454] hover:bg-[#ffb4540d]"

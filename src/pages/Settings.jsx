@@ -73,6 +73,7 @@ export default function Settings({ muted, onToggleMute, onNavigate }) {
         </p>
 
         <div className="panel mt-8 p-6 text-left sm:p-8">
+          <p className="panel__label mb-4">Systems</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-orbitron text-xl font-semibold text-indigo-50">Effects</h2>
             <div role="group" aria-label="Presets" className="flex gap-2">
@@ -131,7 +132,7 @@ export default function Settings({ muted, onToggleMute, onNavigate }) {
           </div>
 
           {auto && quality === "low" && (
-            <div role="status" className="mt-5 rounded-2xl border border-[#ffb45447] bg-[#ffb4540f] p-4 text-sm text-indigo-100">
+            <div role="status" className="mt-5 chamfer-sm border border-[#ffb45447] bg-[#ffb4540f] p-4 text-sm text-indigo-100">
               <p>
                 <span className="font-semibold text-[#ffd58a]">Performance mode is active.</span> The page was running
                 slowly, so particles and glow animations were switched off automatically.
