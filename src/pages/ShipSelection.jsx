@@ -53,7 +53,7 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
                 }`}
               >
                 <img
-                  src={ship.image}
+                  src={ship.selectionImage}
                   alt={ship.name}
                   className="h-40 w-full object-contain"
                 />
