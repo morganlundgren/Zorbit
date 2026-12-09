@@ -1,33 +1,14 @@
-import { CircleQuestionMark, Volume2, VolumeX } from "lucide-react"
+import {
+  CircleQuestionMark,
+  Settings,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 
-const NAV_ITEMS = [
-  { label: "Home", screen: "home" },
-  { label: "Leaderboard" }, // ingen sida än
-  { label: "Profile" }, // ingen sida än
-  { label: "Settings", screen: "settings" },
-]
-
-// Toppmeny med sidlänkar samt ljud- och hjälpknapp. `active` är skärmen som visas just nu.
+// Toppmeny med ljud-, inställnings- och skeppsknapp. `active` är skärmen som visas just nu.
 export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
   return (
-    <header className="relative z-10 flex w-full items-start justify-between px-6 pt-6 sm:px-[7%]">
-      <nav aria-label="Main" className="flex flex-wrap gap-x-8 gap-y-2 sm:gap-x-24">
-        {NAV_ITEMS.map(({ label, screen }) => (
-          <a
-            key={label}
-            href="#"
-            aria-current={screen && screen === active ? "page" : undefined}
-            onClick={(e) => {
-              e.preventDefault()
-              if (screen) onNavigate?.(screen)
-            }}
-            className={`text-lg transition-colors hover:text-white sm:text-2xl ${screen && screen === active ? "text-white" : "text-indigo-200"
-              }`}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
+    <header className="relative z-10 flex w-full items-start justify-end px-6 pt-6 sm:px-[7%]">
       <div className="flex flex-col items-center gap-4 text-white/60">
         <button
           type="button"
@@ -35,7 +16,23 @@ export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
           onClick={onToggleMute}
           className="transition-colors hover:text-white"
         >
-          {muted ? <VolumeX className="size-9" /> : <Volume2 className="size-9" />}
+          {muted ? (
+            <VolumeX className="size-9" />
+          ) : (
+            <Volume2 className="size-9" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          aria-label="Settings"
+          aria-current={active === "settings" ? "page" : undefined}
+          onClick={() => onNavigate?.("settings")}
+          className={`transition-colors hover:text-white ${
+            active === "settings" ? "text-white" : ""
+          }`}
+        >
+          <Settings className="size-9" />
         </button>
 
         {/*
@@ -52,8 +49,7 @@ export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
         >
           <CircleQuestionMark className="size-9" />
         </button>
-
       </div>
     </header>
-  )
+  );
 }
