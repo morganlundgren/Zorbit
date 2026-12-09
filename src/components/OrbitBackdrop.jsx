@@ -1,11 +1,11 @@
 import { useId } from "react";
-import shipImage from "@/assets/ship.png";
+import shipModelImage from "@/assets/shipModel.png";
 import BlackHole from "@/components/BlackHole";
 import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
-import ship2Image from "@/assets/ship2.png";
+import boatModelImage from "@/assets/boatModel.png";
 
 
 // Kamerazoom: raketen färdas långt ut i "världen" men stannar nära samma ställe på skärmen,
@@ -28,7 +28,7 @@ const PARTICLE_SPAN = 2.6;
 // Hålet är mycket mindre än på startsidan, så partikelantalet från inställningarna skalas ner.
 const PARTICLE_SCALE = 0.8;
 
-// Skeppet är en PNG (src/assets/ship.png) som pekar uppåt, bort från hålet. Motorlågan är en liten SVG
+// Skeppet är en PNG (src/assets/shipModel.png) som pekar uppåt, bort från hålet. Motorlågan är en liten SVG
 // som ligger bakom och sticker ut under skeppet; det varma kantljuset från hålet läggs på med en
 // CSS-skugga (se ".orbit-rocket__ship" i index.css).
 function RocketShip({ship}) {
@@ -66,7 +66,7 @@ function RocketShip({ship}) {
       </svg>
       <img
         className="orbit-rocket__ship"
-        src={ship === "ship2" ? ship2Image : shipImage}
+        src={ship === "ship2" ? boatModelImage : shipModelImage}
         alt=""
         draggable={false}
       />
