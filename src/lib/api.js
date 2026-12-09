@@ -46,7 +46,7 @@ export async function getTodaysRound() {
 	await ensureSession()
 	const { data, error } = await supabase.rpc("get_todays_round")
 	if (error) throw error
-	
+
 	return data.map((row) => ({
 		id: row.out_question_id,
 		title: row.out_title,
@@ -55,6 +55,15 @@ export async function getTodaysRound() {
 		imagePath: row.out_image_path,
 		altText: row.out_alt_text,
 	}))
+}
+
+// Dagens poängfördelning: { n, mean, stddev, my_score, below, buckets: [{ start, count }] }.
+// Utan datum använder databasen dagens datum (UTC).
+export async function getDistribution(date) {
+	await ensureSession()
+	const { data, error } = await supabase.rpc("get_distribution", date ? { p_date: date } : {})
+	if (error) throw error
+	return data
 }
 
 export async function submitGuess(questionId, value, timeMs) {
