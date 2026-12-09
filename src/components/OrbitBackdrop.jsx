@@ -5,7 +5,7 @@ import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
-import boatModelImage from "@/assets/boatModel.png";
+import boatImage from "@/assets/boatSelectionIcon.png";
 
 
 // Kamerazoom: raketen färdas långt ut i "världen" men stannar nära samma ställe på skärmen,
@@ -66,7 +66,7 @@ function RocketShip({ship}) {
       </svg>
       <img
         className="orbit-rocket__ship"
-        src={ship === "ship2" ? boatModelImage : shipModelImage}
+        src={ship === "ship2" ? boatImage : shipModelImage}
         alt=""
         draggable={false}
       />

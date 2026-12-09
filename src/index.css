@@ -653,6 +653,21 @@
   top: 88%;
   left: 33%; /* mitt emellan de två rören på aktern */
 }
+/* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
+   Rutan behåller stående proportioner (204:269) så att lågans placering ovan fortfarande stämmer. */
+.orbit-rocket--ship2 {
+  aspect-ratio: 204 / 269;
+}
+.orbit-rocket--ship2 .orbit-rocket__ship {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 269 / 204);
+  translate: -50% -50%;
+  rotate: 90deg;
+  /* skuggan vrids med bilden, så förskjutningen läggs i x för att hamna nedåt på skärmen */
+  filter: drop-shadow(3px 0 5px #ffb45466) drop-shadow(0 0 1px #ffd58acc);
+}
 @keyframes rocket-strain {
   0%,
   100% {
