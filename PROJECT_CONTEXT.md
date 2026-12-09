@@ -53,20 +53,27 @@
 
 **Lokalt testläge:** `npm run dev:test` aktiverar en separat anonym session i webbläsarens sessionStorage. Efter en avslutad runda kan man börja en ny med en ny testidentitet. Det ändrar inte den vanliga spelarens session, men testrundorna sparas i den Supabase-databas som appen är kopplad till och kan påverka statistik. `npm run dev` och produktionsbygget behåller normal dagsgräns.
 
-**Databasändring:** Serverstyrd återupptagning och en runda per anonym identitet och UTC-dag finns i den gemensamma databasen. Aktiv fråga förbrukas vid omladdning; en femsekunders nätverksmarginal tillåts. `get_todays_round()` används för att skapa dagens runda. Den gamla `submit_guess` är stängd för klienter. SQL-definitionerna för de nya funktionerna ingår inte i repot.
+**Databasändring:** Serverstyrd återupptagning och en runda per anonym identitet och UTC-dag finns i den gemensamma databasen. SQL-definitionerna ingår inte i repot (de lästes ur databasen 2026-12-09); se "Spelflödet" nedan. Den gamla `submit_guess` ska vara stängd för klienter (verifiera med `has_function_privilege`).
 *Beslutat 2026-12-02: Supabase är backend. Paketet `@supabase/supabase-js` och klienten `src/lib/supabase.js` används för att hämta dagens frågor och skicka in gissningar. Databasen returnerar poäng och facit. Valuta/pris är inte längre aktuellt eftersom alla frågor handlar om vikt.*
 - **Nycklar:** `.env.local` (eller `.env`, ignoreras av git) med `VITE_SUPABASE_URL` och `VITE_SUPABASE_ANON_KEY` (publika nyckeln). Mall i `.env.example`. Aldrig secret-/service_role-nyckel i `VITE_`-variabler. Vid hosting måste variablerna läggas in i hostens miljöinställningar.
 - **Inloggning:** Supabase anonym inloggning (`signInAnonymously`), inga konton krävs. Måste slås på i Supabase. Byggt: `src/lib/api.js` (`ensureSession`, `getMyProfile`, `saveDisplayName`); `App.jsx` hämtar profilen vid start.
 - **Visningsnamn (byggt):** första gången (när `profiles.display_name` är tomt) visar `App.jsx` sidan `src/pages/ChooseName.jsx` (2–20 tecken) innan startsidan. Misslyckas hämtningen av profilen släpps spelaren in ändå (ska ändras senare). Namnen är inte unika och har inget filter. Längdregeln bör också finnas som SQL-spärr (`display_name_length`). Användare som skapades innan triggern fanns saknar profilrad och måste fyllas på med `insert into public.profiles (id) select id from auth.users on conflict do nothing;`.
-- **Tabeller (planerade):**
+- **Tabeller (finns i databasen):**
   - `profiles` (1:1 med `auth.users`, skapas av trigger).
   - `questions` (prompt, `answer_value`, `unit` mg/g/kg/ton, `image_path`, `alt_text`, `fun_fact`, `active`). Fast enhet per fråga, ingen omräkning till basenhet.
   - `daily_rounds` (datum, position 1–5, fråga). Gör historiken stabil i stället för datum som slumpfrö.
   - `guesses` (en rad per användare och fråga, `guess_value`, `score`).
   - `daily_results` (totalpoäng per användare och dag; underlag för normalfördelningen).
-- **Funktioner (RPC, security definer):** `get_todays_round()` (frågor utan svar), `submit_guess()` (poängen räknas på servern, returnerar rätt svar), `get_distribution(date)` (medel, standardavvikelse, histogram), `get_streak()`. Streak sparas inte.
-- **RLS:** `questions` och `daily_rounds` är stängda för klienten (annars kan man läsa svaret i förväg). `profiles`, `guesses` och `daily_results` läser man bara sina egna rader i, och skrivning sker bara via `submit_guess`.
-- Dagens datum räknas i UTC. Grundtabellerna och RPC-funktionerna fanns enligt databasexporten 2026-12-04; hela schemat ligger inte i repot. `get_todays_round()` skapar dagens runda om den saknas.
+  - `round_progress` (en rad per användare och dag: aktiv fråga och starttid; ger återupptagning och serverstyrd timer).
+  - `player_app_state` (spelartillstånd per användare; används inte av den här koden än, ursprunget oklart).
+- **Spelflödet (funktioner, alla security definer; klienten anropar via `src/lib/api.js`):**
+  1. `resume_daily_round()` anropar `get_todays_round()` (skapar dagens runda om den saknas: advisory lock, LRU-urval av aktiva frågor, aldrig använda först), skapar/låser raden i `round_progress` (en per användare och UTC-dag) och returnerar `round_snapshot(datum)` plus `active_question_id` och `started_at`. Snapshoten har dagens fem frågor och `result` (gissning, poäng, rätt svar, kuriosa) bara för besvarade frågor.
+  2. `start_daily_question(datum, fråga)` kräver att frågan är nästa obesvarade i ordning, sparar `active_question_id` och `started_at` och returnerar `deadline` (+30 s) och `server_now`. Anropas den igen för samma aktiva fråga returneras den ursprungliga deadlinen, så en omladdning ger ingen extra tid (den automatiska avslutningen i `resume_daily_round` är bortkommenterad och behövs inte).
+  3. `submit_daily_guess(datum, fråga, värde)` kräver att frågan är aktiv, mäter tiden på servern (svar senare än 35 s räknas som obesvarade; fem sekunders marginal för nätverket), anropar `finish_round_question` som räknar poängen (`100 × max(0, 1 − |log10(gissning/svar)|)`, 0 vid tomt svar), sparar i `guesses`, rensar aktiv fråga och skriver `daily_results` efter femte gissningen. Redan besvarad fråga returnerar bara snapshoten.
+  4. `get_distribution(datum)` (medel, standardavvikelse, histogram i 50-poängssteg) och `get_streak()` finns men anropas inte av klienten än. Streak sparas inte.
+  5. Äldre `submit_guess()` (utan tidskontroll och ordning) finns kvar i databasen men ska inte kunna köras av klienter.
+- **RLS:** `profiles`, `guesses`, `daily_results` och `player_app_state` läser man bara sina egna rader i (`profiles` och `player_app_state` kan även ändras/skrivas av ägaren). `questions`, `daily_rounds` och `round_progress` saknar policyer och är därmed stängda för klienten (annars kan man läsa svaret i förväg). Skrivning till `guesses` och `daily_results` sker bara via funktionerna. En event-trigger (`rls_auto_enable`) slår på RLS på nya tabeller i `public`.
+- Dagens datum räknas i UTC (dagsbyte 01:00/02:00 svensk tid); under spelets gång ger ett dagsbyte felet "round expired". Spärren mot spel flera gånger gäller per anonym användare, så en ny webbläsare eller rensad lagring ger en ny runda.
 - Bilder: Supabase Storage-bucket `question-images` (publik läsning).
 
 ## 6. Beslutat vs. föreslaget vs. avvisat
