@@ -11,6 +11,7 @@ import {
   submitDailyGuess,
 } from "@/lib/api";
 import { formatAmount } from "@/lib/format";
+import { playSound, stopSound } from "@/lib/sounds";
 import { MAX_TOTAL, QUESTION_COUNT, zoneFor } from "@/lib/scoring";
 
 const TIME_LIMIT = 30;
@@ -121,6 +122,13 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
   }
 
   const question = questions?.[index];
+  const soundedQuestion = useRef(null);
+  useEffect(() => {
+    if (status !== "question" || soundedQuestion.current === question.id) return;
+    soundedQuestion.current = question.id;
+    if (!muted) playSound("question");
+    return () => stopSound("question");
+  }, [status, question, muted]);
   const total = answers.reduce((sum, answer) => sum + answer.score, 0);
   const zone = zoneFor(total);
   const latest = status === "reveal" ? answers[answers.length - 1] : null;
@@ -212,7 +220,7 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
   return (
     <main className="game-bg relative isolate flex min-h-screen flex-col overflow-hidden font-grotesk text-white">
       <Starfield className="absolute inset-0 -z-20" />
-      <OrbitBackdrop distance={total / MAX_TOTAL} />
+      <OrbitBackdrop distance={total / MAX_TOTAL} muted={muted} />
       <header className="relative z-10 flex items-center justify-between gap-4 px-6 pt-6 sm:px-[4%]">
         <span className="font-orbitron text-3xl font-bold tracking-widest text-indigo-50">
           Zorbit

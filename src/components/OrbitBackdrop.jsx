@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useEffect, useId } from "react";
+import { playSound, stopSound } from "@/lib/sounds";
 import BlackHole from "@/components/BlackHole";
 import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
@@ -98,7 +99,17 @@ function RocketShip({ship}) {
 // `distance` (0–1) är totalpoäng / MAX_TOTAL. Passerade zongränser ligger kvar som linjer och
 // nästa gräns markeras extra (linje + etikett). Free Space (450+) nås bara på sista frågan:
 // då släpper hålet taget och raketen flyger iväg. Stilar under ".orbit-" i index.css.
-export default function OrbitBackdrop({ distance = 0 }) {
+export default function OrbitBackdrop({ distance = 0, muted }) {
+  useEffect(() => () => stopSound("thrust"), [distance]);
+
+  function startThrust(event) {
+    if (muted || event.animationName !== "rocket-boost") return;
+    // Flyktens endTime inkluderar fördröjningen medan den vanliga boosten pågår.
+    const animations = event.currentTarget.getAnimations({ subtree: true });
+    const flight = animations.filter(a => ["rocket-boost", "rocket-escape"].includes(a.animationName));
+    const remaining = Math.max(0, ...flight.map(a => a.effect.getComputedTiming().endTime - a.currentTime));
+    if (remaining > 0) playSound("thrust", remaining / 1000);
+  }
   const d = Math.min(1, Math.max(0, distance));
   const score = Math.round(d * MAX_TOTAL);
   const p = progress(score); // färdsträcka med lika stora avstånd mellan zonerna
@@ -176,7 +187,7 @@ export default function OrbitBackdrop({ distance = 0 }) {
         )}
         <div className="orbit-arm" style={{ "--orbit-r": screenRadius(p) }}>
           {/* Ny key vid varje förflyttning startar om motoreffekten (ingen effekt vid start) */}
-          <div key={d} className={d > 0 ? "orbit-boost" : undefined}>
+          <div key={d} className={d > 0 ? "orbit-boost" : undefined} onAnimationStart={startThrust}>
             <div className="orbit-boost__glow" />
             <RocketShip ship={selectedShip} />
           </div>
