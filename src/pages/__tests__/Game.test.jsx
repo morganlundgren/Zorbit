@@ -26,8 +26,15 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 describe("dagens spel", () => {
-  it("återupptar vid nästa obesvarade fråga", async () => {
+  it("visar senaste resultatet när ingen fråga är påbörjad mellan två frågor", async () => {
     resumeDailyRound.mockResolvedValue({ date, questions: questions.map((q, i) => ({ ...q, result: i < 2 ? result : null })) })
+    renderGame()
+    expect(await screen.findByRole("button", { name: "Next item" })).toBeTruthy()
+    expect(startDailyQuestion).not.toHaveBeenCalled()
+  })
+
+  it("återupptar vid den påbörjade frågan", async () => {
+    resumeDailyRound.mockResolvedValue({ date, active_question_id: "3", questions: questions.map((q, i) => ({ ...q, result: i < 2 ? result : null })) })
     renderGame()
     expect(await screen.findByText("Question 3")).toBeTruthy()
     expect(startDailyQuestion).toHaveBeenCalledWith(date, "3")
