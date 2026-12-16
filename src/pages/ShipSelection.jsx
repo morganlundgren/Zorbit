@@ -8,6 +8,8 @@ import { SHIPS, SHIP_STORAGE_KEY, loadSelectedShip } from "@/lib/ships"
 export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
   const [selectedShip, setSelectedShip] = useState(() => loadSelectedShip().id)
 
+  const current = SHIPS.find((ship) => ship.id === selectedShip) ?? SHIPS[0]
+
   function chooseShip(shipId) {
     setSelectedShip(shipId)
     try {
@@ -32,38 +34,43 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
           Choose your ship
         </h1>
 
-        <div className="panel mt-8 grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 sm:p-8">
-          {SHIPS.map((ship) => {
-            const isSelected = selectedShip === ship.id
+        <div className="panel mt-8 p-6 sm:p-8">
+          {/* Stor förhandsvisning av det valda skeppet */}
+          <div className="flex flex-col items-center">
+            <img
+              src={current.image}
+              alt={current.name}
+              className="h-56 w-full object-contain drop-shadow-[0_0_18px_#ffb45455]"
+            />
+            <h2 className="mt-4 font-orbitron text-2xl font-semibold text-[#ffd58a]">
+              {current.name}
+            </h2>
+          </div>
 
-            return (
-              <button
-                key={ship.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => chooseShip(ship.id)}
-                className={`chamfer-sm flex flex-col items-center border p-6 transition-all ${
-                  isSelected
-                    ? "border-[#ffb454] bg-[#ffb4541a] shadow-[0_0_25px_#ffb45433]"
-                    : "border-[#ffb45447] hover:border-[#ffb454] hover:bg-[#ffb4540d]"
-                }`}
-              >
-                <img
-                  src={ship.image}
-                  alt={ship.name}
-                  className="h-40 w-full object-contain"
-                />
+          {/* Miniatyrer: klicka för att byta skepp (valet sparas direkt) */}
+          <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {SHIPS.map((ship) => {
+              const isSelected = selectedShip === ship.id
 
-                <h2 className="mt-4 font-orbitron text-xl font-semibold text-[#ffd58a]">
-                  {ship.name}
-                </h2>
-
-                <span className="mt-5 rounded-full border border-[#ffb454] px-5 py-2 text-sm font-semibold text-[#ffd58a]">
-                  {isSelected ? "Selected" : "Select ship"}
-                </span>
-              </button>
-            )
-          })}
+              return (
+                <button
+                  key={ship.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={ship.name}
+                  title={ship.name}
+                  onClick={() => chooseShip(ship.id)}
+                  className={`flex aspect-square items-center justify-center rounded-xl border p-2 transition-all ${
+                    isSelected
+                      ? "border-[#ffb454] bg-[#ffb4541a] shadow-[0_0_20px_#ffb45433]"
+                      : "border-[#ffb45447] hover:border-[#ffb454] hover:bg-[#ffb4540d]"
+                  }`}
+                >
+                  <img src={ship.image} alt="" className="h-full w-full object-contain" />
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <HazardButton className="mt-10" onClick={() => onNavigate("home")}>
