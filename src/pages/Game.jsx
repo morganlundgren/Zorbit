@@ -16,7 +16,9 @@ import { MAX_TOTAL, QUESTION_COUNT, zoneFor } from "@/lib/scoring";
 
 const TIME_LIMIT = 30;
 
-export default function Game({ muted, onToggleMute, onHome, onFinish }) {
+// `arriving` är true under övergången från startsidan. Frågan hämtas och startas först när den är
+// klar, så att animationen inte tar av spelarens tid.
+export default function Game({ arriving = false, muted, onToggleMute, onHome, onFinish }) {
   const [questions, setQuestions] = useState(null);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
@@ -34,6 +36,7 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
   }, [onFinish]);
 
   useEffect(() => {
+    if (arriving) return;
     let cancelled = false;
     resumeDailyRound()
       .then(async (snapshot) => {
@@ -114,7 +117,7 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
     return () => {
       cancelled = true;
     };
-  }, [attempt]);
+  }, [attempt, arriving]);
 
   function retryLoading() {
     setStatus("loading");
@@ -220,7 +223,7 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
   return (
     <main className="game-bg relative isolate flex min-h-screen flex-col overflow-hidden font-grotesk text-white">
       <Starfield className="absolute inset-0 -z-20" />
-      <OrbitBackdrop distance={total / MAX_TOTAL} muted={muted} />
+      <OrbitBackdrop distance={total / MAX_TOTAL} muted={muted} arriving={arriving} />
       <header className="relative z-10 flex items-center justify-between gap-4 px-6 pt-6 sm:px-[4%]">
         <span className="font-orbitron text-3xl font-bold tracking-widest text-indigo-50">
           Zorbit
@@ -245,7 +248,7 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
           `Correct answer ${formatAmount(latest.question.answer, latest.question.unit)}. You scored ${latest.score} points. Total ${total} points, ${zone.name}.`}
       </p>
       <div className="relative z-10 flex flex-1 items-start px-6 py-8 sm:px-[4%]">
-        {status === "loading" && (
+        {status === "loading" && !arriving && (
           <p role="status" className="text-lg text-indigo-50">
             Loading today's questions…
           </p>

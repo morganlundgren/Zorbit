@@ -12,7 +12,7 @@ export default function HoleBackdrop() {
       {/* Glöd bakom det svarta hålet */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-30"
+        className="home-glow absolute inset-0 -z-30"
         style={{
           background:
             "radial-gradient(ellipse at 0% 50%, #c26a2e55, transparent 45%), radial-gradient(ellipse at 100% 50%, #c26a2e55, transparent 45%), #2a1f2b",
