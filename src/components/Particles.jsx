@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { useSettings } from "@/lib/settings-context"
 
 // Partiklar som spiralerar in mot singulariteten. Utan holeFraction fyller de hela skärmen och
 // hålet antas vara det stora startsidehålet. Med holeFraction (0–1) ligger hålet i mitten av canvasen och
@@ -18,6 +19,12 @@ export default function Particles({ count = 80, boost = false, holeFraction, siz
   useEffect(() => {
     countRef.current = count
   }, [count])
+  // Reglaget "Motion" styr partiklarnas fart (aldrig 0, samma golv som --fx-speed i index.css)
+  const { values } = useSettings()
+  const speedRef = useRef(1)
+  useEffect(() => {
+    speedRef.current = Math.max(values.motion / 100, 0.05)
+  }, [values.motion])
   const ref = useRef(null)
   const boostRef = useRef(boost)
   useEffect(() => {
@@ -64,7 +71,7 @@ export default function Particles({ count = 80, boost = false, holeFraction, siz
       last = t
       // glidande övergång mot snabbare fart när knappen hovras
       mul += ((boostRef.current ? BOOST : 1) - mul) * Math.min(1, rawDt * 3)
-      const dt = rawDt * mul
+      const dt = rawDt * mul * speedRef.current
       if (document.hidden || rawDt <= 0) return
 
       // Anpassa antalet partiklar till reglaget (nya glider in från kanten, överskott tas bort)
