@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getDistribution, resetLocalTestSession } from "../api"
+import { getDistribution, hasPlayedToday, resetLocalTestSession } from "../api"
 import { supabase } from "../supabase"
 
 vi.mock("../supabase", () => ({
@@ -7,6 +7,7 @@ vi.mock("../supabase", () => ({
   supabase: {
     auth: { getSession: vi.fn(), signOut: vi.fn() },
     rpc: vi.fn(),
+    from: vi.fn(),
   },
 }))
 
@@ -38,5 +39,31 @@ describe("getDistribution", () => {
   it("kastar databasens fel", async () => {
     supabase.rpc.mockResolvedValue({ data: null, error: new Error("nej") })
     await expect(getDistribution()).rejects.toThrow("nej")
+  })
+})
+
+describe("hasPlayedToday", () => {
+  // from("daily_results").select().eq().eq().maybeSingle()
+  function mockResult(result) {
+    const chain = { select: vi.fn(() => chain), eq: vi.fn(() => chain), maybeSingle: vi.fn().mockResolvedValue(result) }
+    supabase.from.mockReturnValue(chain)
+    return chain
+  }
+
+  it("är sant när det finns ett resultat för dagens datum", async () => {
+    const chain = mockResult({ data: { round_date: "2026-12-16" }, error: null })
+    await expect(hasPlayedToday()).resolves.toBe(true)
+    expect(supabase.from).toHaveBeenCalledWith("daily_results")
+    expect(chain.eq).toHaveBeenCalledWith("round_date", new Date().toISOString().slice(0, 10))
+  })
+
+  it("är falskt när spelaren inte har något resultat idag", async () => {
+    mockResult({ data: null, error: null })
+    await expect(hasPlayedToday()).resolves.toBe(false)
+  })
+
+  it("kastar databasens fel", async () => {
+    mockResult({ data: null, error: new Error("nej") })
+    await expect(hasPlayedToday()).rejects.toThrow("nej")
   })
 })

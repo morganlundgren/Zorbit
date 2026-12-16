@@ -51,6 +51,21 @@ export async function getDistribution(date) {
 	return data
 }
 
+// Har spelaren redan avslutat dagens runda (UTC-dag, som databasen räknar)? Läser bara spelarens egen
+// rad i daily_results (RLS), så inget skapas om spelaren inte har spelat.
+export async function hasPlayedToday() {
+	const session = await ensureSession()
+	const today = new Date().toISOString().slice(0, 10)
+	const { data, error } = await supabase
+		.from("daily_results")
+		.select("round_date")
+		.eq("user_id", session.user.id)
+		.eq("round_date", today)
+		.maybeSingle()
+	if (error) throw error
+	return data !== null
+}
+
 let resumePromise = null
 
 async function gameRpc(name, params = {}) {
