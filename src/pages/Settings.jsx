@@ -46,7 +46,10 @@ export default function Settings({ muted, onToggleMute, onNavigate }) {
 
   return (
     <main className="home relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
-      <HoleBackdrop />
+      {/* Fast mot fönstret så att hålet inte flyttar sig när sidan blir högre än skärmen */}
+      <div aria-hidden className="fixed inset-0 -z-10">
+        <HoleBackdrop />
+      </div>
       <NavBar active="settings" onNavigate={onNavigate} muted={muted} onToggleMute={onToggleMute} />
 
       <section className="relative z-10 mt-2 w-full max-w-2xl px-6 pb-10 text-center">

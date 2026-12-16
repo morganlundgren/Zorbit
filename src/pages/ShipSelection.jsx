@@ -22,7 +22,10 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
 
   return (
     <main className="home relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
-      <HoleBackdrop />
+      {/* Fast mot fönstret så att hålet inte flyttar sig när sidan blir högre än skärmen */}
+      <div aria-hidden className="fixed inset-0 -z-10">
+        <HoleBackdrop />
+      </div>
       <NavBar
         active="ships"
         onNavigate={onNavigate}
