@@ -1,14 +1,35 @@
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import HoleBackdrop from "@/components/HoleBackdrop"
 import NavBar from "@/components/NavBar"
 import HazardButton from "@/components/HazardButton"
+import RocketShip from "@/components/RocketShip"
+import { flyHole } from "@/lib/launch"
+import { loadSelectedShip } from "@/lib/ships"
 
-export default function Home({ muted, onToggleMute, onStart, onNavigate }) {
+// `launching` är true under övergången till spelet: sidan ligger då ovanpå spelsidan och tonas bort
+// medan hålet flyter ner till spelsidans hål (se lib/launch.js).
+export default function Home({ launching = false, muted, onToggleMute, onStart, onNavigate }) {
   const [hot, setHot] = useState(false) // true när man hovrar/fokuserar Start flight
+  const ref = useRef(null)
+
+  useLayoutEffect(() => {
+    if (launching) return flyHole(ref.current)
+  }, [launching])
 
   return (
-    <main data-hot={hot} className="home relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white">
+    <main
+      ref={ref}
+      inert={launching}
+      data-hot={hot && !launching}
+      className={`home isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white ${
+        launching ? "is-launching absolute inset-x-0 top-0 z-10" : "relative"
+      }`}
+    >
       <HoleBackdrop />
+      {/* Spelarens skepp vid hålets kant, som på spelsidan */}
+      <div aria-hidden className="home-ship">
+        <RocketShip ship={loadSelectedShip().id} />
+      </div>
       <NavBar active="home" onNavigate={onNavigate} muted={muted} onToggleMute={onToggleMute} />
 
       {/* Titel */}

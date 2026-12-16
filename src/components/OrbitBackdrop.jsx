@@ -4,8 +4,8 @@ import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
-import ShipImage from "@/components/ShipImage";
-import { SHIPS, loadSelectedShip } from "@/lib/ships";
+import RocketShip from "@/components/RocketShip";
+import { loadSelectedShip } from "@/lib/ships";
 
 
 // Kamerazoom: raketen färdas långt ut i "världen" men stannar nära samma ställe på skärmen,
@@ -53,52 +53,12 @@ const PARTICLE_SPAN = 2.6;
 // Hålet är mycket mindre än på startsidan, så partikelantalet från inställningarna skalas ner.
 const PARTICLE_SCALE = 0.8;
 
-// Skeppet är en PNG (src/assets/shipModel.png) som pekar uppåt, bort från hålet. Motorlågan är en liten SVG
-// som ligger bakom och sticker ut under skeppet; det varma kantljuset från hålet läggs på med en
-// CSS-skugga (se ".orbit-rocket__ship" i index.css).
-function RocketShip({ship}) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const plume = `${id}-plume`;
-  const halo = `${id}-halo`;
-
-  return (
-    <div className={`orbit-rocket orbit-rocket--${ship}`}>
-      <svg className="orbit-rocket__flame" viewBox="-12 0 24 44">
-        <defs>
-          <linearGradient
-            id={plume}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="44"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stopColor="#fff6e0" />
-            <stop offset="0.35" stopColor="#ffd58a" />
-            <stop offset="0.75" stopColor="#e07a2f" stopOpacity="0.7" />
-            <stop offset="1" stopColor="#e07a2f" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id={halo}>
-            <stop offset="0" stopColor="#ffb454" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#ffb454" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cy="4" r="11" fill={`url(#${halo})`} />
-        <path
-          d="M-5 0 C-4.5 8 -1.5 16 0 24 C1.5 16 4.5 8 5 0 Z"
-          fill={`url(#${plume})`}
-        />
-      </svg>
-      <ShipImage ship={SHIPS.find((s) => s.id === ship) ?? SHIPS[0]} className="orbit-rocket__ship" />
-    </div>
-  );
-}
-
 // Spelsidans bakgrund: svart hål nere till höger med zonband runt och en raket som kämpar emot.
 // `distance` (0–1) är totalpoäng / MAX_TOTAL. Passerade zongränser ligger kvar som linjer och
 // nästa gräns markeras extra (linje + etikett). Free Space (450+) nås bara på sista frågan:
 // då släpper hålet taget och raketen flyger iväg. Stilar under ".orbit-" i index.css.
-export default function OrbitBackdrop({ distance = 0 }) {
+// `arriving`: övergången från startsidan pågår, allt tonas in när startsidans hål är framme.
+export default function OrbitBackdrop({ distance = 0, arriving = false }) {
   const d = Math.min(1, Math.max(0, distance));
   const score = Math.round(d * MAX_TOTAL);
   const p = progress(score); // färdsträcka med lika stora avstånd mellan zonerna
@@ -116,7 +76,7 @@ export default function OrbitBackdrop({ distance = 0 }) {
   return (
     <div
       aria-hidden
-      className={`orbit-anchor${isFree ? " is-free" : ""}`}
+      className={`orbit-anchor${isFree ? " is-free" : ""}${arriving ? " is-arriving" : ""}`}
     >
       {/* Scenen krymper (zoomar ut) när raketen kommer längre bort */}
       <div className="orbit-scene" style={{ "--zoom": zoom }}>

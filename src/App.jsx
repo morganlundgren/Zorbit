@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import { getMyProfile, resetLocalTestSession } from "@/lib/api"
+import { LAUNCH_MS } from "@/lib/launch"
+import { useSettings } from "@/lib/settings-context"
 import { isLocalTestMode } from "@/lib/supabase"
 import ChooseName from "@/pages/ChooseName"
 import Home from "@/pages/Home"
@@ -51,6 +53,8 @@ function loadMuted() {
 // Enkel skärmväxling tills vi behöver riktig routing: home → game → summary, samt settings från menyn.
 export default function App() {
 	const [screen, setScreen] = useState(loadScreen)
+	const [launching, setLaunching] = useState(false) // övergången från startsidan till spelet pågår
+	const { values } = useSettings()
 	const [answers, setAnswers] = useState([])
 	const [muted, setMuted] = useState(loadMuted)
 	const toggleMute = () => setMuted((m) => !m)
@@ -66,6 +70,22 @@ export default function App() {
 			// fungerar även om lokal lagring inte är tillgänglig.
 		}
 	}, [screen])
+
+	// Byt till spelet när övergången är klar (skärmen räknas som "home" tills dess)
+	useEffect(() => {
+		if (!launching) return
+		const id = setTimeout(() => {
+			setScreen("game")
+			setLaunching(false)
+		}, LAUNCH_MS)
+		return () => clearTimeout(id)
+	}, [launching])
+
+	// Utan rörelse (reglaget "Motion" på 0 %) byts sidan direkt
+	function startGame() {
+		if (values.motion === 0) setScreen("game")
+		else setLaunching(true)
+	}
 
 	// spara ljudinställningen
 	useEffect(() => {
@@ -114,20 +134,6 @@ export default function App() {
 		return <ChooseName onDone={() => setNameStatus("ready")} />
 	}
 
-	if (screen === "game") {
-		return (
-			<Game
-				muted={muted}
-				onToggleMute={toggleMute}
-				onHome={() => setScreen("home")}
-				onFinish={(result) => {
-					setAnswers(result)
-					setScreen("summary")
-				}}
-			/>
-		)
-	}
-
 	if (screen === "summary") {
 		return <RoundSummary answers={answers} onRestart={() => setScreen("home")} onPlayAgain={isLocalTestMode ? playAgain : undefined} restarting={restarting} restartError={restartError} />
 	}
@@ -140,5 +146,26 @@ export default function App() {
 		return <ShipSelection muted={muted} onToggleMute={toggleMute} onNavigate={setScreen}/>
 	}
 
-	return <Home muted={muted} onToggleMute={toggleMute} onStart={() => setScreen("game")} onNavigate={setScreen} />
+	// Under övergången ligger startsidan ovanpå spelsidan. Båda behåller sin plats i trädet,
+	// så att varken hålet eller spelets bakgrund startar om när sidan byts.
+	return (
+		<>
+			{(screen === "game" || launching) && (
+				<Game
+					key="game"
+					arriving={launching}
+					muted={muted}
+					onToggleMute={toggleMute}
+					onHome={() => setScreen("home")}
+					onFinish={(result) => {
+						setAnswers(result)
+						setScreen("summary")
+					}}
+				/>
+			)}
+			{screen === "home" && (
+				<Home key="home" launching={launching} muted={muted} onToggleMute={toggleMute} onStart={startGame} onNavigate={setScreen} />
+			)}
+		</>
+	)
 }

@@ -524,6 +524,67 @@
   animation: fade-in 1.2s ease both;
 }
 
+/* ---------- Skeppet på startsidan ----------
+   En punkt (0×0) strax utanför det stora hålets kant, uppe till vänster. --angle är vinkeln från
+   rakt upp; nosen pekar bort från hålet precis som på spelsidan. */
+.home-ship {
+  --angle: -62deg;
+  --ship-w: clamp(56px, 6vw, 96px);
+  --r: calc(max(94vw, 108vh) / 2 + var(--ship-w) * 0.55); /* hålets radie (se .black-hole) + lite luft */
+  position: absolute;
+  left: calc(50% + var(--r) * sin(var(--angle)));
+  top: calc(50% - var(--r) * cos(var(--angle)));
+  width: 0;
+  height: 0;
+  rotate: var(--angle);
+  z-index: -10;
+  pointer-events: none;
+}
+/* Breda, låga fönster: längre ner längs kanten så att skeppet inte hamnar ovanför skärmen */
+@media (min-aspect-ratio: 17/10) {
+  .home-ship {
+    --angle: -65deg;
+  }
+}
+@media (min-aspect-ratio: 21/10) {
+  .home-ship {
+    --angle: -70deg;
+  }
+}
+/* Stående skärmar (mobil): hålets kant ligger utanför bild, så skeppet får ett fast hörn */
+@media (max-aspect-ratio: 1/1) {
+  .home-ship {
+    --angle: -48deg;
+    left: 64px;
+    top: 72px;
+  }
+}
+
+/* ---------- Övergång start → spel ----------
+   Startsidan ligger ovanpå spelsidan. Text och bakgrund tonas bort medan hålet och skeppet flyttas av
+   lib/launch.js (framme efter 1,9 s). Först då tonas spelsidans hål in, och
+   dess skepp visas när startsidan tas bort, så att varken hål eller skepp syns dubbelt. */
+.home.is-launching {
+  background-color: transparent;
+  transition: background-color 1s ease;
+}
+.home.is-launching > header,
+.home.is-launching > section {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.home.is-launching > .home-glow,
+.home.is-launching > .stars {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.orbit-anchor.is-arriving {
+  animation: fade-in 0.25s ease 1.9s both;
+}
+.orbit-anchor.is-arriving .orbit-rocket {
+  visibility: hidden;
+}
+
 /* Free Space (bara möjligt på sista frågan): hålet släpper taget. Zonerna och partiklarna bleknar,
    och när förflyttningen är klar (1,6 s) tänder raketen motorn och flyger iväg, bort från hålet. */
 .orbit-particles {
