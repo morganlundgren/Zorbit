@@ -2,6 +2,7 @@
 import { useState } from "react"
 import HoleBackdrop from "@/components/HoleBackdrop"
 import NavBar from "@/components/NavBar"
+import ShipImage from "@/components/ShipImage"
 import HazardButton from "@/components/HazardButton"
 import { SHIPS, SHIP_STORAGE_KEY, loadSelectedShip } from "@/lib/ships"
 
@@ -37,11 +38,13 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
         <div className="panel mt-8 p-6 sm:p-8">
           {/* Stor förhandsvisning av det valda skeppet */}
           <div className="flex flex-col items-center">
-            <img
-              src={current.image}
-              alt={current.name}
-              className="h-56 w-full object-contain drop-shadow-[0_0_18px_#ffb45455]"
-            />
+            <div className="flex h-56 w-full items-center justify-center">
+              <ShipImage
+                ship={current}
+                alt={current.name}
+                className="h-full max-w-full object-contain drop-shadow-[0_0_18px_#ffb45455]"
+              />
+            </div>
             <h2 className="mt-4 font-orbitron text-2xl font-semibold text-[#ffd58a]">
               {current.name}
             </h2>
@@ -66,7 +69,9 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
                       : "border-[#ffb45447] hover:border-[#ffb454] hover:bg-[#ffb4540d]"
                   }`}
                 >
-                  <img src={ship.image} alt="" className="h-full w-full object-contain" />
+                  <div className="flex h-full w-full items-center justify-center">
+                    <ShipImage ship={ship} className="h-full max-w-full object-contain" />
+                  </div>
                 </button>
               )
             })}

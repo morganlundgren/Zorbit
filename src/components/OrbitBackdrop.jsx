@@ -4,6 +4,7 @@ import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
+import ShipImage from "@/components/ShipImage";
 import { SHIPS, loadSelectedShip } from "@/lib/ships";
 
 
@@ -88,12 +89,7 @@ function RocketShip({ship}) {
           fill={`url(#${plume})`}
         />
       </svg>
-      <img
-        className="orbit-rocket__ship"
-        src={(SHIPS.find((s) => s.id === ship) ?? SHIPS[0]).image}
-        alt=""
-        draggable={false}
-      />
+      <ShipImage ship={SHIPS.find((s) => s.id === ship) ?? SHIPS[0]} className="orbit-rocket__ship" />
     </div>
   );
 }

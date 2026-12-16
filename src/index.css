@@ -709,6 +709,30 @@
   left: 35%; /* mitt emellan de två rören på aktern */
   rotate: 2deg; /* vrider lågan lite åt höger (medsols) */
 }
+/* Animerade skepp (spritesheet): en ruta visas i taget och bytet sker var 0,5:e sekund */
+.ship-sprite {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.ship-sprite > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  animation: ship-sprite calc(var(--frames) * 0.5s) steps(var(--frames), end)
+    infinite;
+}
+@keyframes ship-sprite {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -100% 0;
+  }
+}
+:root[data-fx-motion="off"] .ship-sprite > img {
+  animation: none;
+}
 /* Pixelskeppen har svarta kanter som försvinner mot den mörka bakgrunden, så de får starkare sken */
 .orbit-rocket--ship3 .orbit-rocket__ship,
 .orbit-rocket--ship4 .orbit-rocket__ship,

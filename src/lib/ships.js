@@ -8,13 +8,19 @@ import astronautImage from "@/assets/astronaut.svg"
 
 export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
 
-// Samma bild används i skeppsvalet och i spelet; båten är ritad liggande och vrids i spelet med CSS
+// Skepp med `sprite` är animerade spritesheets (se ShipImage). Samma bild används i skeppsvalet och i spelet; båten är ritad liggande och vrids i spelet med CSS
 export const SHIPS = [
   { id: "ship", name: "Rocket", image: shipModelImage },
   { id: "ship2", name: "Boat", image: boatImage },
   { id: "ship3", name: "Pixel rocket", image: pixelRocketImage },
   { id: "ship4", name: "Escape pod", image: escapePodImage },
-  { id: "ship5", name: "Astronaut", image: astronautImage },
+  {
+    id: "ship5",
+    name: "Astronaut",
+    image: astronautImage,
+    // Spritesheet med två rutor på 32×32 sida vid sida; crop är själva astronauten i första rutan
+    sprite: { sheetWidth: 64, frames: 2, crop: { x: 7, y: 2, width: 23, height: 28 } },
+  },
 ]
 
 // Spelarens valda skepp (första skeppet om inget är valt eller om lagringen inte fungerar)
