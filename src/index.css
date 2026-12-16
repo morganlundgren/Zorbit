@@ -709,6 +709,12 @@
   left: 35%; /* mitt emellan de två rören på aktern */
   rotate: 2deg; /* vrider lågan lite åt höger (medsols) */
 }
+/* Pixelskeppen har svarta kanter som försvinner mot den mörka bakgrunden, så de får starkare sken */
+.orbit-rocket--ship3 .orbit-rocket__ship,
+.orbit-rocket--ship4 .orbit-rocket__ship {
+  filter: drop-shadow(0 0 1.5px #ffd58a) drop-shadow(0 0 6px #ffb454cc)
+    drop-shadow(0 3px 10px #ffb45499);
+}
 /* Pixelraketen: lågan sitter direkt under motorn längst ner (bilden är beskuren till själva raketen) */
 .orbit-rocket--ship3 .orbit-rocket__flame {
   top: 92%;
