@@ -61,6 +61,12 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
         setQuestions(round);
         setAnswers(completed);
 
+        // Hela rundan är redan spelad: gå direkt till slutskärmen
+        if (completed.length === round.length) {
+          onFinishRef.current(completed);
+          return;
+        }
+
         if (snapshot.active_question_id == null && completed.length > 0) {
           const lastCompleted = completed[completed.length - 1];
           const lastIndex = round.findIndex(
@@ -69,10 +75,6 @@ export default function Game({ muted, onToggleMute, onHome, onFinish }) {
           setIndex(lastIndex);
           setStatus("reveal");
           return;
-          /*
-          onFinishRef.current(completed)
-          return
-          */
         }
         const nextIndex = round.findIndex((q) => q.result === null);
         setIndex(nextIndex);
