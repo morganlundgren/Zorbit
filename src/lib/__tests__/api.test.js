@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getDistribution, hasPlayedToday, resetLocalTestSession } from "../api"
+import { getDistribution, getStreak, hasPlayedToday, resetLocalTestSession } from "../api"
 import { supabase } from "../supabase"
 
 vi.mock("../supabase", () => ({
@@ -65,5 +65,18 @@ describe("hasPlayedToday", () => {
   it("kastar databasens fel", async () => {
     mockResult({ data: null, error: new Error("nej") })
     await expect(hasPlayedToday()).rejects.toThrow("nej")
+  })
+})
+
+describe("getStreak", () => {
+  it("anropar get_streak och returnerar antalet dagar", async () => {
+    supabase.rpc.mockResolvedValue({ data: 4, error: null })
+    await expect(getStreak()).resolves.toBe(4)
+    expect(supabase.rpc).toHaveBeenCalledWith("get_streak", {})
+  })
+
+  it("kastar databasens fel", async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: new Error("nej") })
+    await expect(getStreak()).rejects.toThrow("nej")
   })
 })

@@ -66,6 +66,11 @@ export async function hasPlayedToday() {
 	return data !== null
 }
 
+// Antal dagar i rad spelaren har avslutat en runda (0 om serien är bruten). Räknas av databasen i UTC-dagar.
+export async function getStreak() {
+	return gameRpc("get_streak")
+}
+
 let resumePromise = null
 
 async function gameRpc(name, params = {}) {

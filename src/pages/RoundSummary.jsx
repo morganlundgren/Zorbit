@@ -2,8 +2,9 @@ import { useEffect, useState } from "react"
 import Starfield from "@/components/Starfield"
 import HazardButton from "@/components/HazardButton"
 import NextFlightTimer from "@/components/NextFlightTimer"
+import StreakBadge from "@/components/StreakBadge"
 import DistributionChart from "@/components/DistributionChart"
-import { getDistribution } from "@/lib/api"
+import { getDistribution, getStreak } from "@/lib/api"
 import { formatAmount } from "@/lib/format"
 import { MAX_TOTAL, zoneFor } from "@/lib/scoring"
 import { betterThanPercent } from "@/lib/stats"
@@ -27,10 +28,21 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
   }, [])
   const percent = betterThanPercent(dist.data)
 
+  // Streaken efter att dagens runda är avslutad
+  const [streak, setStreak] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    getStreak()
+      .then((value) => !cancelled && setStreak(value))
+      .catch((err) => console.error("Kunde inte hämta streaken:", err))
+    return () => { cancelled = true }
+  }, [])
+
   return (
     <main className="game-bg relative isolate flex min-h-screen flex-col items-center overflow-hidden px-6 py-12 font-grotesk text-white">
       <Starfield className="absolute inset-0 -z-10" />
       <h1 className="font-orbitron text-4xl font-bold text-indigo-50 sm:text-5xl">Round complete</h1>
+      <StreakBadge streak={streak} className="mt-3 text-lg" />
 
       <section className="panel mt-8 flex w-full max-w-xl flex-col items-center gap-2 px-6 py-6 text-center">
         <p className="font-orbitron text-5xl font-bold text-[#ffd58a]">

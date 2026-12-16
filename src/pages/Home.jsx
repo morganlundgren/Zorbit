@@ -4,7 +4,8 @@ import NavBar from "@/components/NavBar"
 import HazardButton from "@/components/HazardButton"
 import NextFlightTimer from "@/components/NextFlightTimer"
 import RocketShip from "@/components/RocketShip"
-import { hasPlayedToday } from "@/lib/api"
+import StreakBadge from "@/components/StreakBadge"
+import { getStreak, hasPlayedToday } from "@/lib/api"
 import { flyHole } from "@/lib/launch"
 import { loadSelectedShip } from "@/lib/ships"
 
@@ -19,6 +20,16 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
   }, [launching])
 
   const [played, setPlayed] = useState(null) // null medan vi kollar, sedan true/false om dagens runda redan är spelad
+
+  const [streak, setStreak] = useState(0) // 0 visas inte; hämtas på nytt varje gång startsidan visas, så den är uppdaterad efter en spelad runda
+
+  useEffect(() => {
+    let cancelled = false
+    getStreak()
+      .then((value) => !cancelled && setStreak(value))
+      .catch((err) => console.error("Kunde inte hämta streaken:", err))
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -57,6 +68,7 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
 
       {/* Start-knapp och fotnot */}
       <section className="relative z-10 mt-auto flex flex-col items-center gap-4 pb-8">
+        <StreakBadge streak={streak} />
         <NextFlightTimer />
         <HazardButton
           onClick={onStart}
