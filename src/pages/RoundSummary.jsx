@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import Starfield from "@/components/Starfield"
 import HazardButton from "@/components/HazardButton"
+import NextFlightTimer from "@/components/NextFlightTimer"
 import DistributionChart from "@/components/DistributionChart"
 import { getDistribution } from "@/lib/api"
 import { formatAmount } from "@/lib/format"
@@ -92,6 +93,7 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
       <HazardButton className="mt-6" onClick={onRestart} disabled={restarting}>
         Back to start
       </HazardButton>
+      <NextFlightTimer className="mt-6" />
     </main>
   )
 }
