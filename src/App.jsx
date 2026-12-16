@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { getMyProfile, resetLocalTestSession } from "@/lib/api"
 import { isLocalTestMode } from "@/lib/supabase"
+import { listenForSounds } from "@/lib/sounds"
 import ChooseName from "@/pages/ChooseName"
 import Home from "@/pages/Home"
 import Game from "@/pages/Game"
@@ -54,6 +55,9 @@ export default function App() {
 	const [answers, setAnswers] = useState([])
 	const [muted, setMuted] = useState(loadMuted)
 	const toggleMute = () => setMuted((m) => !m)
+	useEffect(() => {
+		if (!muted) return listenForSounds()
+	}, [muted])
 	const [nameStatus, setNameStatus] = useState("loading") // "loading", "needed", "ready"
 	const [restarting, setRestarting] = useState(false)
 	const [restartError, setRestartError] = useState(null)
