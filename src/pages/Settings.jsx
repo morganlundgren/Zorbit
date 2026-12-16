@@ -5,26 +5,13 @@ import HazardButton from "@/components/HazardButton"
 import { FX_KEYS, PRESETS, useSettings } from "@/lib/settings-context"
 
 const SLIDERS = {
-  particles: {
-    label: "Particles",
-    help: "Matter spiralling into the black hole. Fewer particles is the biggest speed-up on slow computers.",
-  },
-  pulse: {
-    label: "Blinking lights",
-    help: "Pulsing glow and button flashes. At 0% the light stays steady.",
-  },
-  motion: {
-    label: "Motion",
-    help: "Speed of the drifting light band, moving button stripes and the rocket flame. At 0% everything stands still.",
-  },
-  glow: {
-    label: "Glow",
-    help: "Brightness of the halo around the black hole.",
-  },
+  particles: "Particles",
+  pulse: "Blinking lights",
+  motion: "Motion",
+  glow: "Glow",
 }
 
-function Slider({ id, label, help, value, onChange }) {
-  const helpId = `${id}-help`
+function Slider({ id, label, value, onChange }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
@@ -43,13 +30,9 @@ function Slider({ id, label, help, value, onChange }) {
         step="5"
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        aria-describedby={helpId}
         className="fx-slider mt-2"
         style={{ "--fill": `${value}%` }}
       />
-      <p id={helpId} className="mt-1 text-sm text-indigo-200">
-        {help}
-      </p>
     </div>
   )
 }
@@ -68,12 +51,7 @@ export default function Settings({ muted, onToggleMute, onNavigate }) {
 
       <section className="relative z-10 mt-2 w-full max-w-2xl px-6 pb-10 text-center">
         <h1 className="font-orbitron text-5xl font-bold tracking-wide text-indigo-50 sm:text-6xl">Settings</h1>
-        <p className="mt-4 text-base uppercase tracking-wide text-indigo-300 sm:text-lg">
-          Tune the visual effects to your device
-        </p>
-
         <div className="panel mt-8 p-6 text-left sm:p-8">
-          <p className="panel__label mb-4">Systems</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-orbitron text-xl font-semibold text-indigo-50">Effects</h2>
             <div role="group" aria-label="Presets" className="flex gap-2">
@@ -96,12 +74,11 @@ export default function Settings({ muted, onToggleMute, onNavigate }) {
           </div>
 
           <div className="mt-6 flex flex-col gap-7">
-            {Object.entries(SLIDERS).map(([key, { label, help }]) => (
+            {Object.entries(SLIDERS).map(([key, label]) => (
               <Slider
                 key={key}
                 id={`${uid}-${key}`}
                 label={label}
-                help={help}
                 value={values[key]}
                 onChange={(v) => setValue(key, v)}
               />
@@ -147,8 +124,7 @@ export default function Settings({ muted, onToggleMute, onNavigate }) {
             </div>
           )}
 
-          <div className="mt-6 flex items-center justify-between gap-4 text-sm text-indigo-200">
-            <p>Changes apply instantly and are saved on this device.</p>
+          <div className="mt-6 flex justify-end text-sm text-indigo-200">
             <button
               type="button"
               onClick={reset}

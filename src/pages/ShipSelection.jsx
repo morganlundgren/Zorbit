@@ -32,12 +32,7 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
           Choose your ship
         </h1>
 
-        <p className="mt-4 text-base uppercase tracking-wide text-indigo-300 sm:text-lg">
-          Select your vehicle for the next flight
-        </p>
-
         <div className="panel mt-8 grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 sm:p-8">
-          <p className="panel__label sm:col-span-2">Hangar</p>
           {SHIPS.map((ship) => {
             const isSelected = selectedShip === ship.id
 
@@ -62,10 +57,6 @@ export default function ShipSelection({ muted, onToggleMute, onNavigate }) {
                 <h2 className="mt-4 font-orbitron text-xl font-semibold text-[#ffd58a]">
                   {ship.name}
                 </h2>
-
-                <p className="mt-2 text-sm text-indigo-200">
-                  {ship.description}
-                </p>
 
                 <span className="mt-5 rounded-full border border-[#ffb454] px-5 py-2 text-sm font-semibold text-[#ffd58a]">
                   {isSelected ? "Selected" : "Select ship"}

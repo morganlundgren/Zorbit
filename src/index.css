@@ -819,24 +819,6 @@
     var(--mark) bottom left / 14px 2px no-repeat,
     var(--mark) bottom left / 2px 14px no-repeat;
 }
-/* Liten etikett överst i en panel, t.ex. "ITEM 03 // MASS SCAN", med en linje ut mot kanten */
-.panel__label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-family: var(--font-orbitron);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: #c7d2fe;
-}
-.panel__label::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: #ffb45433;
-}
 .panel--input {
   cursor: text;
   transition: background-color 150ms;

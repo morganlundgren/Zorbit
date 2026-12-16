@@ -39,7 +39,6 @@ export default function ChooseName({ onDone }) {
         onSubmit={handleSubmit}
         className="panel flex w-full max-w-xl flex-col gap-6 p-8 sm:p-10"
       >
-        <p className="panel__label">Pilot ID</p>
         <h1 className="font-orbitron text-2xl font-bold text-[#ffd58a] sm:text-4xl">
           Choose your name
         </h1>

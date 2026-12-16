@@ -5,7 +5,7 @@ import DistributionChart from "@/components/DistributionChart"
 import { getDistribution } from "@/lib/api"
 import { formatAmount } from "@/lib/format"
 import { MAX_TOTAL, zoneFor } from "@/lib/scoring"
-import { betterThanPercent, canDrawCurve } from "@/lib/stats"
+import { betterThanPercent } from "@/lib/stats"
 
 // Tillfällig slutskärm tills den riktiga resultatsidan (Figma "Post game") är byggd.
 export default function RoundSummary({ answers, onRestart, onPlayAgain, restarting = false, restartError = null }) {
@@ -32,7 +32,6 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
       <h1 className="font-orbitron text-4xl font-bold text-indigo-50 sm:text-5xl">Round complete</h1>
 
       <section className="panel mt-8 flex w-full max-w-xl flex-col items-center gap-2 px-6 py-6 text-center">
-        <p className="panel__label mb-2 w-full">Flight log</p>
         <p className="font-orbitron text-5xl font-bold text-[#ffd58a]">
           {total} <span className="text-2xl text-indigo-200">/ {MAX_TOTAL} pts</span>
         </p>
@@ -57,9 +56,7 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
                 <DistributionChart distribution={dist.data} myScore={total} />
               </div>
               <p className="mt-1 text-sm text-indigo-300">
-                {canDrawCurve(dist.data)
-                  ? `Average ${dist.data.mean} pts · ${dist.data.n} pilots`
-                  : `Average ${dist.data.mean} pts · ${dist.data.n} pilots (the curve appears once more have played)`}
+                Average {dist.data.mean} pts · {dist.data.n} pilots
               </p>
             </>
           )}

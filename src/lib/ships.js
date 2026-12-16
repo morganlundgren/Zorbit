@@ -7,8 +7,8 @@ export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
 
 // Samma bild används i skeppsvalet och i spelet; båten är ritad liggande och vrids i spelet med CSS
 export const SHIPS = [
-  { id: "ship", name: "Rocket", image: shipModelImage, description: "Your classic space rocket." },
-  { id: "ship2", name: "Boat", image: boatImage, description: "Explore the universe by boat." },
+  { id: "ship", name: "Rocket", image: shipModelImage },
+  { id: "ship2", name: "Boat", image: boatImage },
 ]
 
 // Spelarens valda skepp (första skeppet om inget är valt eller om lagringen inte fungerar)
