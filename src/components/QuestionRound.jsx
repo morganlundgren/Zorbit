@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import HazardButton from "@/components/HazardButton"
 import QuestionImage from "@/components/QuestionImage"
+import { unitLabel } from "@/lib/format"
 
 // Tolkar spelarens inmatning ("4 800", "4800,5") till ett tal. Ogiltigt eller tomt ger null.
 function parseGuess(text) {
@@ -99,7 +100,7 @@ export default function QuestionRound({ question, timeLimit, remainingMs = timeL
           placeholder="0"
           className="min-w-0 flex-1 bg-transparent text-right font-orbitron text-3xl font-semibold text-[#ffd58a] outline-none placeholder:text-[#8b86a3] sm:text-4xl"
         />
-        <span className="shrink-0 font-orbitron text-2xl font-semibold text-[#ffd58a] sm:text-3xl">{question.unit}</span>
+        <span className="shrink-0 font-orbitron text-2xl font-semibold text-[#ffd58a] sm:text-3xl">{unitLabel(question.unit)}</span>
       </label>
 
       <HazardButton type="submit" disabled={!canSubmit} className="self-center">
