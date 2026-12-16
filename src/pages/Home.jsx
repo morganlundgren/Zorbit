@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import HoleBackdrop from "@/components/HoleBackdrop"
 import NavBar from "@/components/NavBar"
 import HazardButton from "@/components/HazardButton"
+import NextFlightTimer from "@/components/NextFlightTimer"
 import RocketShip from "@/components/RocketShip"
+import { hasPlayedToday } from "@/lib/api"
 import { flyHole } from "@/lib/launch"
 import { loadSelectedShip } from "@/lib/ships"
 
@@ -15,6 +17,19 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
   useLayoutEffect(() => {
     if (launching) return flyHole(ref.current)
   }, [launching])
+
+  const [played, setPlayed] = useState(null) // null medan vi kollar, sedan true/false om dagens runda redan är spelad
+
+  useEffect(() => {
+    let cancelled = false
+    hasPlayedToday()
+      .then((value) => !cancelled && setPlayed(value))
+      .catch((err) => {
+        console.error("Kunde inte kontrollera dagens runda:", err)
+        if (!cancelled) setPlayed(false) // knappen blir då "Start flight"
+      })
+    return () => { cancelled = true }
+  }, [])
 
   return (
     <main
@@ -42,13 +57,15 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
 
       {/* Start-knapp och fotnot */}
       <section className="relative z-10 mt-auto flex flex-col items-center gap-4 pb-8">
+        <NextFlightTimer />
         <HazardButton
           onClick={onStart}
+          disabled={played === null}
           onMouseEnter={() => setHot(true)}
           onMouseLeave={() => setHot(false)}
           onFocus={() => setHot(true)}
           onBlur={() => setHot(false)}
-        >Start flight</HazardButton>
+        >{played === null ? "Loading…" : played ? "See results" : "Start flight"}</HazardButton>
         <p className="text-sm text-indigo-300 sm:text-lg">5 items · 30 seconds each · new round every day</p>
       </section>
     </main>
