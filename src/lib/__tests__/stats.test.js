@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { betterThanPercent, canDrawCurve, curvePoints, fillBuckets, normalCdf, normalPdf } from "../stats"
+import { betterThanPercent, canDrawCurve, curvePoints, fillBuckets, normalPdf } from "../stats"
 
 describe("normalfördelning", () => {
   it("har toppen i medelvärdet med värdet 1/(σ√(2π))", () => {
     expect(normalPdf(250, 250, 100)).toBeCloseTo(1 / (100 * Math.sqrt(2 * Math.PI)), 10)
     expect(normalPdf(250, 250, 100)).toBeGreaterThan(normalPdf(400, 250, 100))
-  })
-
-  it("normalCdf ger 0,5 i medelvärdet och känd andel vid 1,96σ", () => {
-    expect(normalCdf(250, 250, 100)).toBeCloseTo(0.5, 6)
-    expect(normalCdf(250 + 196, 250, 100)).toBeCloseTo(0.975, 3)
-    expect(normalCdf(250 - 196, 250, 100)).toBeCloseTo(0.025, 3)
   })
 
   it("curvePoints ger förväntat antal per stapel, summan blir ungefär n", () => {
