@@ -65,7 +65,7 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
 
       <ul className="mt-6 flex w-full max-w-xl flex-col gap-4">
         {answers.map(({ question, guess, score }) => (
-          <li key={question.id} className="panel px-6 py-4">
+          <li key={question.id} className="panel panel--plain px-6 py-4">
             <div className="flex items-baseline justify-between gap-4">
               <p className="font-orbitron text-lg font-semibold text-[#ffd58a]">{question.title}</p>
               <p className="shrink-0 font-orbitron font-semibold text-indigo-50">+{score}</p>

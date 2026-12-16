@@ -866,6 +866,11 @@
     var(--mark) bottom left / 14px 2px no-repeat,
     var(--mark) bottom left / 2px 14px no-repeat;
 }
+/* Mindre rutor utan hörnmarkeringarna (inmatningsfält och svarsrutor) */
+.panel--input::after,
+.panel--plain::after {
+  display: none;
+}
 .panel--input {
   cursor: text;
   transition: background-color 150ms;

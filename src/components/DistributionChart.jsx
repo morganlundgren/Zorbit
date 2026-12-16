@@ -26,9 +26,9 @@ export default function DistributionChart({ distribution, myScore }) {
       aria-label={`Score distribution of ${distribution.n} players. Your score: ${myScore}.`}>
       {bins.map((b) => (
         <rect key={b.start} x={x(b.start) + 1} y={y(b.count)} width={barW - 2} height={PAD.top + plotH - y(b.count)}
-          rx="2" fill="#818cf8" opacity={myScore >= b.start && myScore < b.end + (b.end >= MAX_TOTAL ? 1 : 0) ? 0.9 : 0.45} />
+          rx="2" fill="#ffb454" opacity={myScore >= b.start && myScore < b.end + (b.end >= MAX_TOTAL ? 1 : 0) ? 1 : 0.5} />
       ))}
-      {path && <path d={path} fill="none" stroke="#ffd58a" strokeWidth="2" strokeLinejoin="round" />}
+      {path && <path d={path} fill="none" stroke="#fff6e0" strokeWidth="2" strokeLinejoin="round" />}
       <line x1={mineX} x2={mineX} y1={PAD.top - 6} y2={PAD.top + plotH} stroke="#ffd58a" strokeWidth="1.5" strokeDasharray="4 3" />
       <text x={Math.min(Math.max(mineX, 24), W - 24)} y={PAD.top - 8} textAnchor="middle" fontSize="11" fill="#ffd58a">You</text>
       <line x1={PAD.left} x2={W - PAD.right} y1={PAD.top + plotH} y2={PAD.top + plotH} stroke="#a5b4fc" opacity="0.5" />
