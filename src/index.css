@@ -714,6 +714,11 @@
   top: 92%;
   width: 70%;
 }
+/* Nödkupolen: kort och bred, lågan sitter precis under basen */
+.orbit-rocket--ship4 .orbit-rocket__flame {
+  top: 96%;
+  width: 50%;
+}
 /* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
    Rutan behåller stående proportioner (204:269) så att lågans placering ovan fortfarande stämmer. */
 .orbit-rocket--ship2 {
