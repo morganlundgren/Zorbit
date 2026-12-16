@@ -711,7 +711,8 @@
 }
 /* Pixelskeppen har svarta kanter som försvinner mot den mörka bakgrunden, så de får starkare sken */
 .orbit-rocket--ship3 .orbit-rocket__ship,
-.orbit-rocket--ship4 .orbit-rocket__ship {
+.orbit-rocket--ship4 .orbit-rocket__ship,
+.orbit-rocket--ship5 .orbit-rocket__ship {
   filter: drop-shadow(0 0 1px #ffd58acc) drop-shadow(0 0 4px #ffb45488)
     drop-shadow(0 3px 8px #ffb45466);
 }
@@ -724,6 +725,12 @@
 .orbit-rocket--ship4 .orbit-rocket__flame {
   top: 96%;
   width: 50%;
+}
+/* Astronauten: lågan kommer ur jetpacken på högra sidan, strax under packens underkant */
+.orbit-rocket--ship5 .orbit-rocket__flame {
+  top: 72%;
+  left: 85%;
+  width: 40%;
 }
 /* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
    Rutan behåller stående proportioner (204:269) så att lågans placering ovan fortfarande stämmer. */

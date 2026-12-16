@@ -4,6 +4,7 @@ import shipModelImage from "@/assets/shipModel.png"
 import boatImage from "@/assets/boatModel.png"
 import pixelRocketImage from "@/assets/pixelRocket.svg"
 import escapePodImage from "@/assets/nodkupol.svg"
+import astronautImage from "@/assets/astronaut.svg"
 
 export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
 
@@ -13,6 +14,7 @@ export const SHIPS = [
   { id: "ship2", name: "Boat", image: boatImage },
   { id: "ship3", name: "Pixel rocket", image: pixelRocketImage },
   { id: "ship4", name: "Escape pod", image: escapePodImage },
+  { id: "ship5", name: "Astronaut", image: astronautImage },
 ]
 
 // Spelarens valda skepp (första skeppet om inget är valt eller om lagringen inte fungerar)
