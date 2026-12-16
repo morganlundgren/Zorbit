@@ -4,6 +4,7 @@ import shipModelImage from "@/assets/shipModel.png"
 import boatImage from "@/assets/boatModel.png"
 import pixelRocketImage from "@/assets/pixelRocket.svg"
 import escapePodImage from "@/assets/nodkupol.svg"
+import paperPlaneImage from "@/assets/paperplane.svg"
 import astronautImage from "@/assets/astronaut.svg"
 
 export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
@@ -21,6 +22,7 @@ export const SHIPS = [
     // Spritesheet med två rutor på 32×32 sida vid sida; crop är själva astronauten i första rutan
     sprite: { sheetWidth: 64, frames: 2, crop: { x: 7, y: 2, width: 23, height: 28 } },
   },
+  { id: "ship6", name: "Paper plane", image: paperPlaneImage },
 ]
 
 // Spelarens valda skepp (första skeppet om inget är valt eller om lagringen inte fungerar)

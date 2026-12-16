@@ -736,7 +736,8 @@
 /* Pixelskeppen har svarta kanter som försvinner mot den mörka bakgrunden, så de får starkare sken */
 .orbit-rocket--ship3 .orbit-rocket__ship,
 .orbit-rocket--ship4 .orbit-rocket__ship,
-.orbit-rocket--ship5 .orbit-rocket__ship {
+.orbit-rocket--ship5 .orbit-rocket__ship,
+.orbit-rocket--ship6 .orbit-rocket__ship {
   filter: drop-shadow(0 0 1px #ffd58acc) drop-shadow(0 0 4px #ffb45488)
     drop-shadow(0 3px 8px #ffb45466);
 }
@@ -754,6 +755,17 @@
 .orbit-rocket--ship5 .orbit-rocket__flame {
   top: 72%;
   left: 85%;
+  width: 40%;
+}
+/* Pappersflygplanet: bilden är ritad med nosen snett uppåt vänster, och hela skeppet vrids redan
+   -48° i spelet. Därför vrids planet 45° medsols (rotate på bilden) så att nosen pekar bort från hålet
+   som på de andra skeppen. Lågan sitter bakom planet efter vridningen. */
+.orbit-rocket--ship6 .orbit-rocket__ship {
+  rotate: 45deg;
+}
+.orbit-rocket--ship6 .orbit-rocket__flame {
+  top: 84%;
+  left: 45%;
   width: 40%;
 }
 /* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
