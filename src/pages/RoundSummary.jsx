@@ -66,17 +66,17 @@ export default function RoundSummary({ answers, onRestart, onPlayAgain, restarti
       <ul className="mt-6 flex w-full max-w-xl flex-col gap-4">
         {answers.map(({ question, guess, score }) => (
           <li key={question.id} className="panel panel--plain px-6 py-4">
-            <div className="flex items-baseline justify-between gap-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p className="font-orbitron text-lg font-semibold text-[#ffd58a]">{question.title}</p>
-              <p className="shrink-0 font-orbitron font-semibold text-indigo-50">+{score}</p>
-            </div>
-            <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-indigo-100">
-              <span>
+              <span className="shrink-0 text-indigo-100">
                 Your guess:{" "}
                 <span className="font-semibold text-[#ffd58a]">
                   {guess === null ? "No answer" : formatAmount(guess, question.unit)}
                 </span>
               </span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-indigo-100">
+              <span className="font-orbitron font-semibold text-indigo-50">{score} pts</span>
               <span>
                 Answer: <span className="font-semibold text-white">{formatAmount(question.answer, question.unit)}</span>
               </span>
