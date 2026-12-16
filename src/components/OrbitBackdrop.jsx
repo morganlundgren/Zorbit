@@ -1,11 +1,10 @@
 import { useId } from "react";
-import shipModelImage from "@/assets/shipModel.png";
 import BlackHole from "@/components/BlackHole";
 import { MAX_TOTAL, ZONES } from "@/lib/scoring";
 import Particles from "@/components/Particles";
 import { useSettings } from "@/lib/settings-context";
 
-import boatImage from "@/assets/boatModel.png";
+import { SHIPS, loadSelectedShip } from "@/lib/ships";
 
 
 // Kamerazoom: raketen färdas långt ut i "världen" men stannar nära samma ställe på skärmen,
@@ -62,7 +61,7 @@ function RocketShip({ship}) {
   const halo = `${id}-halo`;
 
   return (
-    <div className={ship === "ship2" ? "orbit-rocket orbit-rocket--ship2" : "orbit-rocket"}>
+    <div className={`orbit-rocket orbit-rocket--${ship}`}>
       <svg className="orbit-rocket__flame" viewBox="-12 0 24 44">
         <defs>
           <linearGradient
@@ -91,7 +90,7 @@ function RocketShip({ship}) {
       </svg>
       <img
         className="orbit-rocket__ship"
-        src={ship === "ship2" ? boatImage : shipModelImage}
+        src={(SHIPS.find((s) => s.id === ship) ?? SHIPS[0]).image}
         alt=""
         draggable={false}
       />
@@ -112,7 +111,7 @@ export default function OrbitBackdrop({ distance = 0 }) {
   const gradientId = `${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-zones`;
   
   // läser användarens val vilket skepp valdes
-  const selectedShip= localStorage.getItem("zorbit.selectedShip") || "ship"
+  const selectedShip = loadSelectedShip().id
 
   const rocketR = worldRadius(p);
   const zoom = screenRadius(p) / rocketR;

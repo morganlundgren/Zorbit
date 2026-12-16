@@ -709,6 +709,11 @@
   left: 35%; /* mitt emellan de två rören på aktern */
   rotate: 2deg; /* vrider lågan lite åt höger (medsols) */
 }
+/* Pixelraketen: lågan sitter direkt under motorn längst ner (bilden är beskuren till själva raketen) */
+.orbit-rocket--ship3 .orbit-rocket__flame {
+  top: 92%;
+  width: 70%;
+}
 /* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
    Rutan behåller stående proportioner (204:269) så att lågans placering ovan fortfarande stämmer. */
 .orbit-rocket--ship2 {

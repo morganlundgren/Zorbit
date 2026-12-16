@@ -2,6 +2,7 @@
 // Vite tar med dem i bygget; "/src/assets/..." finns bara i dev-servern.
 import shipModelImage from "@/assets/shipModel.png"
 import boatImage from "@/assets/boatModel.png"
+import pixelRocketImage from "@/assets/pixelRocket.svg"
 
 export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
 
@@ -9,6 +10,7 @@ export const SHIP_STORAGE_KEY = "zorbit.selectedShip"
 export const SHIPS = [
   { id: "ship", name: "Rocket", image: shipModelImage },
   { id: "ship2", name: "Boat", image: boatImage },
+  { id: "ship3", name: "Pixel rocket", image: pixelRocketImage },
 ]
 
 // Spelarens valda skepp (första skeppet om inget är valt eller om lagringen inte fungerar)
