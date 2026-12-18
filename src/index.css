@@ -125,9 +125,11 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
@@ -136,14 +138,17 @@
 /* ---------- Effektinställningar ----------
    Sätts av SettingsProvider från reglagen på inställningssidan (0–1). */
 :root {
-  --fx-pulse: 1; /* hur kraftigt ljuset blinkar */
-  --fx-motion: 1; /* hastighet på det som rör sig */
-  --fx-glow: 1; /* styrka på sken runt hålet */
-  --fx-speed: max(
-    var(--fx-motion),
-    0.05
-  ); /* aldrig 0, för att slippa division med noll */
-  --pulse: 1.2s; /* knappens puls-takt */
+  --fx-pulse: 1;
+  /* hur kraftigt ljuset blinkar */
+  --fx-motion: 1;
+  /* hastighet på det som rör sig */
+  --fx-glow: 1;
+  /* styrka på sken runt hålet */
+  --fx-speed: max(var(--fx-motion),
+      0.05);
+  /* aldrig 0, för att slippa division med noll */
+  --pulse: 1.2s;
+  /* knappens puls-takt */
 }
 
 /* ---------- Svart hål (CSS) ---------- */
@@ -158,11 +163,13 @@
   border-radius: 50%;
   pointer-events: none;
 }
-.black-hole > * {
+
+.black-hole>* {
   position: absolute;
   inset: 0;
   border-radius: 50%;
 }
+
 .black-hole__glow {
   box-shadow:
     0 0 30px 4px #ffb454,
@@ -172,46 +179,42 @@
   animation: hole-pulse 7s ease-in-out infinite;
   will-change: opacity;
 }
+
 .black-hole__ring {
   inset: -3px;
-  background: conic-gradient(
-    from 0deg,
-    #fff1c9,
-    #ffb454,
-    #e07a2f,
-    #fff1c9,
-    #ffd58a,
-    #e07a2f,
-    #fff1c9
-  );
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 5px),
-    #000 calc(100% - 4px)
-  );
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 5px),
-    #000 calc(100% - 4px)
-  );
+  background: conic-gradient(from 0deg,
+      #fff1c9,
+      #ffb454,
+      #e07a2f,
+      #fff1c9,
+      #ffd58a,
+      #e07a2f,
+      #fff1c9);
+  -webkit-mask: radial-gradient(farthest-side,
+      transparent calc(100% - 5px),
+      #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side,
+      transparent calc(100% - 5px),
+      #000 calc(100% - 4px));
 }
+
 .black-hole__core {
   background: #000;
 }
+
 /* Glödande kant på insidan av hålet */
 .black-hole__rim {
-  background: radial-gradient(
-    closest-side,
-    transparent 72%,
-    #a4521f44 88%,
-    #e07a2f99 96%,
-    #ffc46aee 100%
-  );
+  background: radial-gradient(closest-side,
+      transparent 72%,
+      #a4521f44 88%,
+      #e07a2f99 96%,
+      #ffc46aee 100%);
   box-shadow: inset 0 0 24px 3px #ffc46acc;
   opacity: var(--fx-glow);
   animation: hole-pulse 7s ease-in-out -3.5s infinite;
   will-change: opacity;
 }
+
 /* Extra glöd som tänds när man hovrar Start flight (styrs av data-hot på .home) */
 .black-hole__flare {
   box-shadow:
@@ -221,9 +224,11 @@
   opacity: 0;
   transition: opacity 600ms ease;
 }
+
 .home[data-hot="true"] .black-hole__flare {
   opacity: calc(0.8 * var(--fx-glow));
 }
+
 /* Ackretionsskiva: ljusband över mitten med ljus som flyter förbi */
 .black-hole__disk {
   inset: auto;
@@ -238,6 +243,7 @@
   -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%);
   mask: radial-gradient(closest-side, #000 25%, transparent 100%);
 }
+
 .black-hole__disk-flow {
   position: absolute;
   inset: 0;
@@ -247,17 +253,21 @@
   animation: disk-flow calc(14s / var(--fx-speed)) linear infinite;
   will-change: transform;
 }
+
 @keyframes disk-flow {
   to {
     transform: translateX(-50%);
   }
 }
+
 /* Pulsen skalas av --fx-pulse (0 = stilla på mittvärdet 0.875) och av glödstyrkan */
 @keyframes hole-pulse {
+
   0%,
   100% {
     opacity: calc((0.875 - 0.125 * var(--fx-pulse)) * var(--fx-glow));
   }
+
   50% {
     opacity: calc((0.875 + 0.125 * var(--fx-pulse)) * var(--fx-glow));
   }
@@ -277,41 +287,46 @@
 /* Puls i "lub-dub"-rytm för knappen */
 /* Skalas av --fx-pulse: vid 0 lyser knappen stadigt (0.65) i stället för att pulsera */
 @keyframes alarm-pulse {
+
   0%,
   100% {
     opacity: calc(0.65 - 0.3 * var(--fx-pulse));
   }
+
   12% {
     opacity: calc(0.65 + 0.35 * var(--fx-pulse));
   }
+
   30% {
     opacity: calc(0.65 - 0.15 * var(--fx-pulse));
   }
+
   42% {
     opacity: calc(0.65 + 0.2 * var(--fx-pulse));
   }
 }
+
 @keyframes hazard-slide {
   to {
     background-position: 39.598px 0;
   }
 }
+
 .hazard-button {
   position: relative;
   isolation: isolate;
   padding: 10px 16px;
   border-radius: 16px;
   /* Ränder med 28px period. Tile-storleken 28/cos(45°) gör att de kan glida sömlöst */
-  background: repeating-linear-gradient(
-    45deg,
-    #fdbb14 0 14px,
-    #141414 14px 28px
-  );
+  background: repeating-linear-gradient(45deg,
+      #fdbb14 0 14px,
+      #141414 14px 28px);
   background-size: 39.598px 39.598px;
   animation: hazard-slide calc(1.6s / var(--fx-speed)) linear infinite paused;
   cursor: pointer;
   transition: transform 150ms;
 }
+
 /* Röd glöd som pumpar ut bakom knappen */
 .hazard-button::before {
   content: "";
@@ -324,30 +339,37 @@
     0 0 60px 18px #e8362b99;
   opacity: 0;
 }
+
 .hazard-button:hover,
 .hazard-button:focus-visible {
   transform: scale(1.05);
   animation-play-state: running;
 }
+
 .hazard-button:hover::before,
 .hazard-button:focus-visible::before {
   animation: alarm-pulse var(--pulse) ease-in-out infinite;
 }
+
 .hazard-button:hover .hazard-button__face::before,
 .hazard-button:focus-visible .hazard-button__face::before {
   animation: alarm-pulse var(--pulse) ease-in-out infinite;
 }
+
 .hazard-button:active {
   transform: scale(0.97);
 }
+
 .hazard-button:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
 }
+
 .hazard-button:disabled {
   opacity: 0.5;
   pointer-events: none;
 }
+
 .hazard-button__face {
   position: relative;
   isolation: isolate;
@@ -368,6 +390,7 @@
   font-weight: 600;
   color: #fff;
 }
+
 /* Ljusare röd yta som pulserar ovanpå bakgrunden men under texten */
 .hazard-button__face::before {
   content: "";
@@ -388,6 +411,7 @@
   animation: none !important;
   will-change: auto;
 }
+
 :root[data-quality="low"] .black-hole__disk {
   filter: none;
 }
@@ -418,11 +442,10 @@
    --hole-d är hålets diameter, allt annat (banor, raket) skalas efter den. */
 .orbit-anchor {
   --hole-d: clamp(180px, 24vw, 440px);
-  --ship-w: clamp(
-    40px,
-    calc(var(--hole-d) * 0.16),
-    72px
-  ); /* skeppets bredd; höjden följer bilden */
+  --ship-w: clamp(40px,
+      calc(var(--hole-d) * 0.16),
+      72px);
+  /* skeppets bredd; höjden följer bilden */
   position: absolute;
   left: 84%;
   top: 78%;
@@ -431,17 +454,20 @@
   z-index: -10;
   pointer-events: none;
 }
+
 .orbit-anchor .black-hole {
   --d: var(--hole-d);
   left: 0;
   top: 0;
 }
+
 .orbit-anchor .black-hole__glow {
   box-shadow:
     0 0 18px 2px #ffb454,
     0 0 50px 10px #e07a2f,
     0 0 120px 30px #a4521f55;
 }
+
 /* Partikelcanvas centrerad på hålet; bredden är PARTICLE_SPAN (2,6) hålradier */
 .orbit-particles {
   position: absolute;
@@ -451,6 +477,7 @@
   height: calc(var(--hole-d) * 1.3);
   translate: -50% -50%;
 }
+
 /* Kamerazoom: allt i scenen skalas runt hålets mitt. Bara transform. */
 .orbit-scene {
   position: absolute;
@@ -460,6 +487,7 @@
   transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
+
 /* Zonbanden täcker ZONES_SPAN (10) hålradier åt varje håll = 10 håldiametrar totalt.
    Gradienten står still; bara opaciteten tonas när raketen når Free Space. */
 .orbit-zones {
@@ -472,6 +500,7 @@
   overflow: visible;
   transition: opacity 2.4s ease;
 }
+
 /* Passerade zongränser ligger kvar i bärnsten, svagare än målet */
 .orbit-zones__passed {
   fill: none;
@@ -481,6 +510,7 @@
   vector-effect: non-scaling-stroke;
   animation: fade-in 1.2s ease both;
 }
+
 /* Nästa zongräns: en tunn hel linje som tonar in och pulserar svagt (skalas av --fx-pulse) */
 .orbit-zones__next {
   fill: none;
@@ -491,20 +521,25 @@
     fade-in 1.2s ease both,
     ring-pulse 2.4s ease-in-out 1.2s infinite;
 }
+
 @keyframes ring-pulse {
+
   0%,
   100% {
     opacity: calc(0.75 - 0.35 * var(--fx-pulse));
   }
+
   50% {
     opacity: 0.75;
   }
 }
+
 @keyframes fade-in {
   from {
     opacity: 0;
   }
 }
+
 /* Etikett vid nästa gräns, t.ex. "ACCRETION DISK · 100". Den ligger i .orbit-angle (vriden -48°)
    och vrids tillbaka så att texten står rakt; den sitter till höger om raketens väg. */
 .orbit-label {
@@ -530,7 +565,8 @@
 .home-ship {
   --angle: -62deg;
   --ship-w: clamp(56px, 6vw, 96px);
-  --r: calc(max(94vw, 108vh) / 2 + var(--ship-w) * 0.55); /* hålets radie (se .black-hole) + lite luft */
+  --r: calc(max(94vw, 108vh) / 2 + var(--ship-w) * 0.55);
+  /* hålets radie (se .black-hole) + lite luft */
   position: absolute;
   left: calc(50% + var(--r) * sin(var(--angle)));
   top: calc(50% - var(--r) * cos(var(--angle)));
@@ -540,17 +576,20 @@
   z-index: -10;
   pointer-events: none;
 }
+
 /* Breda, låga fönster: längre ner längs kanten så att skeppet inte hamnar ovanför skärmen */
 @media (min-aspect-ratio: 17/10) {
   .home-ship {
     --angle: -65deg;
   }
 }
+
 @media (min-aspect-ratio: 21/10) {
   .home-ship {
     --angle: -70deg;
   }
 }
+
 /* Stående skärmar (mobil): hålets kant ligger utanför bild, så skeppet får ett fast hörn */
 @media (max-aspect-ratio: 1/1) {
   .home-ship {
@@ -568,19 +607,23 @@
   background-color: transparent;
   transition: background-color 1s ease;
 }
-.home.is-launching > header,
-.home.is-launching > section {
+
+.home.is-launching>header,
+.home.is-launching>section {
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-.home.is-launching > .home-glow,
-.home.is-launching > .stars {
+
+.home.is-launching>.home-glow,
+.home.is-launching>.stars {
   opacity: 0;
   transition: opacity 1s ease;
 }
+
 .orbit-anchor.is-arriving {
   animation: fade-in 0.25s ease 1.9s both;
 }
+
 .orbit-anchor.is-arriving .orbit-rocket {
   visibility: hidden;
 }
@@ -592,43 +635,54 @@
 .orbit-anchor {
   --escape: 2.8s 1.6s forwards;
 }
+
 .orbit-particles {
   transition: opacity 2.4s ease;
 }
+
 .orbit-anchor.is-free .orbit-zones,
 .orbit-anchor.is-free .orbit-particles {
   opacity: 0.25;
 }
+
 .orbit-anchor.is-free .orbit-rocket {
   animation: rocket-escape var(--escape) cubic-bezier(0.55, 0, 0.9, 0.4);
 }
+
 .orbit-anchor.is-free .orbit-scene {
   animation: hole-recede var(--escape) cubic-bezier(0.5, 0, 0.7, 1);
 }
+
 .orbit-anchor.is-free .orbit-rocket__flame {
   scale: 1.6;
   transition: scale 0.6s ease 1.4s;
 }
+
 @keyframes hole-recede {
   85% {
     opacity: 1;
   }
+
   100% {
     transform: scale(calc(var(--zoom, 1) * 0.04));
     opacity: 0;
   }
 }
+
 @keyframes rocket-escape {
   0% {
     transform: translateY(0) scale(1);
     opacity: 1;
   }
+
   10% {
     transform: translateY(3px) scale(1);
   }
+
   85% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(-120vmax) scale(0.4);
     opacity: 0;
@@ -644,6 +698,7 @@
   top: 0;
   transform: rotate(-48deg);
 }
+
 .orbit-arm {
   position: absolute;
   left: 0;
@@ -651,10 +706,12 @@
   transform: translateY(calc(var(--hole-d) / -2 * var(--orbit-r)));
   transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 /* Motoreffekt när raketen flyttar ut: kraftigare skak och ett sken vid motorn i 1,6 s */
 .orbit-boost {
   animation: rocket-boost 1.6s ease-out;
 }
+
 .orbit-boost__glow {
   position: absolute;
   left: 0;
@@ -663,97 +720,117 @@
   height: clamp(40px, calc(var(--hole-d) * 0.2), 84px);
   translate: -50% calc(var(--ship-w) * 0.8 - 50%);
   border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    #fff1c9,
-    #ffb454aa 45%,
-    transparent
-  );
+  background: radial-gradient(closest-side,
+      #fff1c9,
+      #ffb454aa 45%,
+      transparent);
   opacity: 0;
 }
+
 .orbit-boost .orbit-boost__glow {
   animation: boost-glow 1.6s ease-out;
 }
+
 @keyframes rocket-boost {
+
   0%,
   100% {
     transform: translate(0, 0);
   }
+
   10% {
     transform: translate(-1.5px, 1px);
   }
+
   20% {
     transform: translate(1.5px, -1px);
   }
+
   30% {
     transform: translate(-1px, -1.5px);
   }
+
   40% {
     transform: translate(1px, 1.5px);
   }
+
   60% {
     transform: translate(-0.5px, 0.5px);
   }
 }
+
 @keyframes boost-glow {
   0% {
     opacity: 0;
     transform: scale(0.6);
   }
+
   20% {
     opacity: 1;
     transform: scale(1.2);
   }
+
   100% {
     opacity: 0;
     transform: scale(0.8);
   }
 }
+
 /* Minska rörelse (inställning eller operativsystem): zoom och förflyttning sker direkt */
 :root[data-fx-motion="off"] .orbit-scene,
 :root[data-fx-motion="off"] .orbit-arm {
   transition: none;
 }
+
 :root[data-fx-motion="off"] .orbit-boost,
 :root[data-fx-motion="off"] .orbit-boost__glow {
   animation: none;
 }
+
 :root[data-fx-motion="off"] .orbit-zones__next,
 :root[data-fx-motion="off"] .orbit-zones__passed,
 :root[data-fx-motion="off"] .orbit-label {
   animation: none;
 }
+
 /* Utan rörelse försvinner raketen och hålet direkt i stället för att flyga iväg och krympa */
 :root[data-fx-motion="off"] .orbit-anchor.is-free .orbit-scene,
 :root[data-fx-motion="off"] .orbit-anchor.is-free .orbit-rocket {
   animation: none !important;
   opacity: 0;
 }
+
 :root[data-fx-motion="off"] .orbit-zones,
 :root[data-fx-motion="off"] .orbit-particles,
 :root[data-fx-motion="off"] .orbit-rocket__flame {
   transition: none;
 }
+
 @media (prefers-reduced-motion: reduce) {
+
   .orbit-zones__next,
   .orbit-zones__passed,
   .orbit-label {
     animation: none;
   }
+
   .orbit-anchor.is-free .orbit-scene,
   .orbit-anchor.is-free .orbit-rocket {
     animation: none;
     opacity: 0;
   }
+
   .orbit-scene,
   .orbit-arm {
     transition: none;
   }
+
   .orbit-boost,
   .orbit-boost__glow {
     animation: none;
   }
 }
+
 .orbit-rocket {
   position: absolute;
   left: 0;
@@ -763,6 +840,7 @@
   animation: rocket-strain calc(2.4s / var(--fx-speed)) ease-in-out infinite;
   will-change: transform;
 }
+
 /* Varmt kantljus från hålet nedanför (skuggan följer PNG:ns kontur) */
 .orbit-rocket__ship {
   display: block;
@@ -771,6 +849,7 @@
   user-select: none;
   filter: drop-shadow(0 3px 5px #ffb45466) drop-shadow(0 0 1px #ffd58acc);
 }
+
 /* Motorlågan sticker ut under skeppet, mot hålet */
 .orbit-rocket__flame {
   position: absolute;
@@ -780,79 +859,92 @@
   translate: -50% 0;
   overflow: visible;
   transform-origin: 50% 0;
-  animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite
-    alternate;
+  animation: flame-flicker calc(0.16s / var(--fx-speed)) ease-in-out infinite alternate;
 }
+
 /* Piratskeppet: lågan börjar längre ner, så att skeppet sitter högre upp ovanför den */
 .orbit-rocket--ship2 .orbit-rocket__flame {
   top: 77%;
-  left: 35%; /* mitt emellan de två rören på aktern */
-  rotate: 2deg; /* vrider lågan lite åt höger (medsols) */
+  left: 35%;
+  /* mitt emellan de två rören på aktern */
+  rotate: 2deg;
+  /* vrider lågan lite åt höger (medsols) */
 }
+
 /* Animerade skepp (spritesheet): en ruta visas i taget och bytet sker var 0,5:e sekund */
 .ship-sprite {
   position: relative;
   display: block;
   overflow: hidden;
 }
-.ship-sprite > img {
+
+.ship-sprite>img {
   position: absolute;
   display: block;
   max-width: none;
-  animation: ship-sprite calc(var(--frames) * 0.5s) steps(var(--frames), end)
-    infinite;
+  animation: ship-sprite calc(var(--frames) * 0.5s) steps(var(--frames), end) infinite;
 }
+
 @keyframes ship-sprite {
   from {
     translate: 0 0;
   }
+
   to {
     translate: -100% 0;
   }
 }
-:root[data-fx-motion="off"] .ship-sprite > img {
+
+:root[data-fx-motion="off"] .ship-sprite>img {
   animation: none;
 }
+
 /* Pixelskeppen har svarta kanter som försvinner mot den mörka bakgrunden, så de får starkare sken */
 .orbit-rocket--ship3 .orbit-rocket__ship,
 .orbit-rocket--ship4 .orbit-rocket__ship,
 .orbit-rocket--ship5 .orbit-rocket__ship,
 .orbit-rocket--ship6 .orbit-rocket__ship {
-  filter: drop-shadow(0 0 1px #ffd58acc) drop-shadow(0 0 4px #ffb45488)
-    drop-shadow(0 3px 8px #ffb45466);
+  filter: drop-shadow(0 0 1px #ffd58acc) drop-shadow(0 0 4px #ffb45488) drop-shadow(0 3px 8px #ffb45466);
 }
+
 /* Pixelraketen: lågan sitter direkt under motorn längst ner (bilden är beskuren till själva raketen) */
 .orbit-rocket--ship3 .orbit-rocket__flame {
   top: 92%;
   width: 70%;
 }
+
 /* Nödkupolen: kort och bred, lågan sitter precis under basen */
 .orbit-rocket--ship4 .orbit-rocket__flame {
   top: 96%;
   width: 50%;
 }
+
 /* Astronauten: lågan kommer ur jetpacken på högra sidan, strax under packens underkant */
 .orbit-rocket--ship5 .orbit-rocket__flame {
   top: 72%;
   left: 85%;
   width: 40%;
 }
+
 /* Pappersflygplanet: bilden är ritad med nosen snett uppåt vänster, och hela skeppet vrids redan
    -48° i spelet. Därför vrids planet 45° medsols (rotate på bilden) så att nosen pekar bort från hålet
    som på de andra skeppen. Lågan sitter bakom planet efter vridningen. */
 .orbit-rocket--ship6 .orbit-rocket__ship {
   rotate: 45deg;
 }
+
 .orbit-rocket--ship6 .orbit-rocket__flame {
   top: 84%;
   left: 45%;
   width: 40%;
 }
+
 /* Båtbilden är ritad liggande (aktern till höger) och vrids 90° medsols så att aktern pekar mot hålet.
    Rutan behåller stående proportioner (204:269) så att lågans placering ovan fortfarande stämmer. */
 .orbit-rocket--ship2 {
   aspect-ratio: 204 / 269;
 }
+
 .orbit-rocket--ship2 .orbit-rocket__ship {
   position: absolute;
   left: 50%;
@@ -863,25 +955,32 @@
   /* skuggan vrids med bilden, så förskjutningen läggs i x för att hamna nedåt på skärmen */
   filter: drop-shadow(3px 0 5px #ffb45466) drop-shadow(0 0 1px #ffd58acc);
 }
+
 @keyframes rocket-strain {
+
   0%,
   100% {
     transform: translateY(0) rotate(0deg);
   }
+
   25% {
     transform: translateY(-1.5px) rotate(-1.5deg);
   }
+
   50% {
     transform: translateY(0.5px) rotate(0.5deg);
   }
+
   75% {
     transform: translateY(-1px) rotate(1.5deg);
   }
 }
+
 @keyframes flame-flicker {
   from {
     transform: scaleY(0.75);
   }
+
   to {
     transform: scaleY(1.1);
   }
@@ -892,19 +991,24 @@
   animation: timer-drain linear forwards;
   transition: background-color 300ms;
 }
+
 .timer-bar--calm {
   background-color: #fff1c9;
 }
+
 .timer-bar--warning {
   background-color: #ffb454;
 }
+
 .timer-bar--danger {
   background-color: #ff6b5b;
 }
+
 @keyframes timer-drain {
   from {
     transform: scaleX(1);
   }
+
   to {
     transform: scaleX(0);
   }
@@ -919,20 +1023,19 @@
    Fungerar inte på <input> (inga pseudoelement): lägg fältet i en wrapper med klassen. */
 .panel {
   --cut: 16px;
-  --chamfer: polygon(
-    var(--cut) 0,
-    100% 0,
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    0 100%,
-    0 var(--cut)
-  );
+  --chamfer: polygon(var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut));
   --panel-edge: 1px;
   position: relative;
   isolation: isolate;
   background: #4b361d;
   clip-path: var(--chamfer);
 }
+
 /* Fyllning med svaga, statiska skanlinjer */
 .panel::before {
   content: "";
@@ -944,6 +1047,7 @@
     #07070d;
   clip-path: var(--chamfer);
 }
+
 /* Hörnmarkeringar uppe till höger och nere till vänster */
 .panel::after {
   content: "";
@@ -958,19 +1062,23 @@
     var(--mark) bottom left / 14px 2px no-repeat,
     var(--mark) bottom left / 2px 14px no-repeat;
 }
+
 /* Mindre rutor utan hörnmarkeringarna (inmatningsfält och svarsrutor) */
 .panel--input::after,
 .panel--plain::after {
   display: none;
 }
+
 .panel--input {
   cursor: text;
   transition: background-color 150ms;
 }
+
 .panel--input:focus-within {
   --panel-edge: 2px;
   background: #ffb454;
 }
+
 /* Mindre inre rutor (t.ex. skeppsvalet): raka hörn i stället för rundade */
 .chamfer-sm {
   border-radius: 2px;
@@ -986,16 +1094,19 @@
   background: transparent;
   cursor: pointer;
 }
+
 .fx-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
   background: linear-gradient(90deg, #ffb454 var(--fill), #62628a var(--fill));
 }
+
 .fx-slider::-moz-range-track {
   height: 6px;
   border-radius: 999px;
   background: linear-gradient(90deg, #ffb454 var(--fill), #62628a var(--fill));
 }
+
 .fx-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 22px;
@@ -1006,6 +1117,7 @@
   background: #fff1c9;
   box-shadow: 0 0 12px #ffb454aa;
 }
+
 .fx-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
@@ -1014,6 +1126,7 @@
   background: #fff1c9;
   box-shadow: 0 0 12px #ffb454aa;
 }
+
 .fx-slider:focus-visible {
   outline: 2px solid #ffb454;
   outline-offset: 4px;
@@ -1032,14 +1145,17 @@
     background-color 150ms,
     border-color 150ms;
 }
+
 .fx-switch--on {
   background: #ffb454;
   border-color: #ffd58a;
 }
+
 .fx-switch:focus-visible {
   outline: 2px solid #ffb454;
   outline-offset: 3px;
 }
+
 .fx-switch__knob {
   position: absolute;
   top: 2px;
@@ -1051,6 +1167,7 @@
   box-shadow: 0 1px 4px #0008;
   transition: transform 150ms;
 }
+
 .fx-switch--on .fx-switch__knob {
   transform: translateX(1.5rem);
 }
@@ -1060,20 +1177,27 @@
 /* Behållare för alla svävande skepp på startsidan */
 .home-floating-ships {
   position: absolute;
-  inset: 0; /* Fyller hela startsidans yta */
-  z-index: 1; /* Ligger bakom text och knappar */
-  overflow: hidden; /* Hindrar skeppen från att synas utanför sidan */
-  pointer-events: none; /* Skeppen fångar inte klick eller muspekaren */
-  user-select: none; /* Förhindrar att bilderna markeras */
+  inset: 0;
+  /* Fyller hela startsidans yta */
+  z-index: 1;
+  /* Ligger bakom text och knappar */
+  overflow: hidden;
+  /* Hindrar skeppen från att synas utanför sidan */
+  pointer-events: none;
+  /* Skeppen fångar inte klick eller muspekaren */
+  user-select: none;
+  /* Förhindrar att bilderna markeras */
 }
 
 /* Inställningar för varje svävande skepp */
 .home-floating-ship {
   position: absolute;
-  opacity: 0.65; /* Gör skeppen lite diskreta */
+  opacity: 0.65;
+  /* Gör skeppen lite diskreta */
   animation: home-ship-drift var(--float-duration) ease-in-out var(--float-delay) infinite;
   /* Varje skepp får egen hastighet och startfördröjning */
-  will-change: transform; /* Hjälper webbläsaren att förbereda animationen */
+  will-change: transform;
+  /* Hjälper webbläsaren att förbereda animationen */
 }
 
 /* anpassa skeppsbilderna till storleken på deras behållare */
@@ -1093,42 +1217,37 @@
   }
 
   20% {
-    transform: translate3d(
-      calc(var(--travel-x) * 0.2),
-      calc(var(--travel-y) * 0.2),
-      0
-    ) rotate(calc(var(--float-rotation) + 90deg));
+    transform: translate3d(calc(var(--travel-x) * 0.2),
+        calc(var(--travel-y) * 0.2),
+        0) rotate(calc(var(--float-rotation) + 90deg));
   }
 
   45% {
-    transform: translate3d(
-      calc(var(--travel-x) * 0.45),
-      calc(var(--travel-y) * 0.45),
-      0
-    ) rotate(calc(var(--float-rotation) + 180deg));
+    transform: translate3d(calc(var(--travel-x) * 0.45),
+        calc(var(--travel-y) * 0.45),
+        0) rotate(calc(var(--float-rotation) + 180deg));
   }
 
   70% {
-    transform: translate3d(
-      calc(var(--travel-x) * 0.7),
-      calc(var(--travel-y) * 0.7),
-      0
-    ) rotate(calc(var(--float-rotation) + 270deg));
+    transform: translate3d(calc(var(--travel-x) * 0.7),
+        calc(var(--travel-y) * 0.7),
+        0) rotate(calc(var(--float-rotation) + 270deg));
   }
 
   100% {
-    transform: translate3d(var(--travel-x), var(--travel-y), 0)
-      rotate(calc(var(--float-rotation) + 360deg));
+    transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(calc(var(--float-rotation) + 360deg));
   }
 }
 
 /* Bakgrundsskeppen flyger ut åt vänster när spelaren startar */
+/*
 .home-floating-ships[data-launching="true"] .home-floating-ship {
   animation: home-ship-exit 900ms ease-in forwards;
 }
-
+*/
 
 /* Skeppen färdas diagonalt över startsidan */
+/*
 @keyframes home-ship-drift {
   0% {
     transform: translate3d(0, 0, 0) rotate(var(--float-rotation));
@@ -1163,17 +1282,4 @@
       rotate(calc(var(--float-rotation) + 360deg));
   }
 }
-
-/* Bakgrundsskeppen flyger ut åt vänster när spelaren startar */
-.home-floating-ships[data-launching="true"] .home-floating-ship {
-  animation: home-ship-exit 900ms ease-in forwards;
-}
-
-@keyframes home-ship-exit {
-  to {
-    transform: translate3d(-120vw, 0, 0) rotate(-180deg);
-    opacity: 0;
-  }
-}
-
-
+  */
