@@ -1054,3 +1054,126 @@
 .fx-switch--on .fx-switch__knob {
   transform: translateX(1.5rem);
 }
+
+
+/* Floating ships */
+/* Behållare för alla svävande skepp på startsidan */
+.home-floating-ships {
+  position: absolute;
+  inset: 0; /* Fyller hela startsidans yta */
+  z-index: 1; /* Ligger bakom text och knappar */
+  overflow: hidden; /* Hindrar skeppen från att synas utanför sidan */
+  pointer-events: none; /* Skeppen fångar inte klick eller muspekaren */
+  user-select: none; /* Förhindrar att bilderna markeras */
+}
+
+/* Inställningar för varje svävande skepp */
+.home-floating-ship {
+  position: absolute;
+  opacity: 0.65; /* Gör skeppen lite diskreta */
+  animation: home-ship-drift var(--float-duration) ease-in-out var(--float-delay) infinite;
+  /* Varje skepp får egen hastighet och startfördröjning */
+  will-change: transform; /* Hjälper webbläsaren att förbereda animationen */
+}
+
+/* anpassa skeppsbilderna till storleken på deras behållare */
+.home-floating-ship img,
+.home-floating-ship .ship-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* animation som gör skeppen att sväva och snurra långsamt */
+
+/* Skeppen färdas diagonalt över startsidan */
+@keyframes home-ship-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--float-rotation));
+  }
+
+  20% {
+    transform: translate3d(
+      calc(var(--travel-x) * 0.2),
+      calc(var(--travel-y) * 0.2),
+      0
+    ) rotate(calc(var(--float-rotation) + 90deg));
+  }
+
+  45% {
+    transform: translate3d(
+      calc(var(--travel-x) * 0.45),
+      calc(var(--travel-y) * 0.45),
+      0
+    ) rotate(calc(var(--float-rotation) + 180deg));
+  }
+
+  70% {
+    transform: translate3d(
+      calc(var(--travel-x) * 0.7),
+      calc(var(--travel-y) * 0.7),
+      0
+    ) rotate(calc(var(--float-rotation) + 270deg));
+  }
+
+  100% {
+    transform: translate3d(var(--travel-x), var(--travel-y), 0)
+      rotate(calc(var(--float-rotation) + 360deg));
+  }
+}
+
+/* Bakgrundsskeppen flyger ut åt vänster när spelaren startar */
+.home-floating-ships[data-launching="true"] .home-floating-ship {
+  animation: home-ship-exit 900ms ease-in forwards;
+}
+
+
+/* Skeppen färdas diagonalt över startsidan */
+@keyframes home-ship-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--float-rotation));
+  }
+
+  20% {
+    transform: translate3d(
+      calc(var(--travel-x) * 0.2),
+      calc(var(--travel-y) * 0.2),
+      0
+    ) rotate(calc(var(--float-rotation) + 90deg));
+  }
+
+  45% {
+    transform: translate3d(
+      calc(var(--travel-x) * 0.45),
+      calc(var(--travel-y) * 0.45),
+      0
+    ) rotate(calc(var(--float-rotation) + 180deg));
+  }
+
+  70% {
+    transform: translate3d(
+      calc(var(--travel-x) * 0.7),
+      calc(var(--travel-y) * 0.7),
+      0
+    ) rotate(calc(var(--float-rotation) + 270deg));
+  }
+
+  100% {
+    transform: translate3d(var(--travel-x), var(--travel-y), 0)
+      rotate(calc(var(--float-rotation) + 360deg));
+  }
+}
+
+/* Bakgrundsskeppen flyger ut åt vänster när spelaren startar */
+.home-floating-ships[data-launching="true"] .home-floating-ship {
+  animation: home-ship-exit 900ms ease-in forwards;
+}
+
+@keyframes home-ship-exit {
+  to {
+    transform: translate3d(-120vw, 0, 0) rotate(-180deg);
+    opacity: 0;
+  }
+}
+
+

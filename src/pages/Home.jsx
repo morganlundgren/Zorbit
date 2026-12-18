@@ -8,6 +8,7 @@ import StreakBadge from "@/components/StreakBadge"
 import { getStreak, hasPlayedToday } from "@/lib/api"
 import { flyHole } from "@/lib/launch"
 import { loadSelectedShip } from "@/lib/ships"
+import FloatingShips from "@/components/FloatingShips"
 
 // `launching` är true under övergången till spelet: sidan ligger då ovanpå spelsidan och tonas bort
 // medan hålet flyter ner till spelsidans hål (se lib/launch.js).
@@ -47,12 +48,15 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
       ref={ref}
       inert={launching}
       data-hot={hot && !launching}
-      className={`home isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white ${
-        launching ? "is-launching absolute inset-x-0 top-0 z-10" : "relative"
-      }`}
+      className={`home isolate flex min-h-screen flex-col items-center overflow-hidden bg-black font-grotesk text-white ${launching ? "is-launching absolute inset-x-0 top-0 z-10" : "relative"
+        }`}
     >
       <HoleBackdrop />
-      {/* Spelarens skepp vid hålets kant, som på spelsidan */}
+
+      {/* skepp som svävar i bakgrunden */}
+      <FloatingShips selectedShipId={loadSelectedShip().id}
+        launching={launching}
+      />      {/* Spelarens skepp vid hålets kant, som på spelsidan */}
       <div aria-hidden className="home-ship">
         <RocketShip ship={loadSelectedShip().id} />
       </div>
@@ -61,12 +65,12 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
       {/* Titel */}
       <section className="relative z-10 mt-2 flex flex-col items-center px-6 text-center">
         <h1 className="font-orbitron text-6xl font-bold tracking-wide text-indigo-50 sm:text-8xl">Zorbit</h1>
-        
-        
+
+
         <p className="mt-8 max-w-xl text-base uppercase tracking-wide text-indigo-300 sm:text-xl">
           GUESS. SCORE. ESCAPE
         </p>
-        
+
 
       </section>
 
@@ -82,7 +86,7 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
           onFocus={() => setHot(true)}
           onBlur={() => setHot(false)}
         >{played === null ? "Loading…" : played ? "See results" : "Start flight"}</HazardButton>
-        
+
         <p className="text-sm text-indigo-300 sm:text-lg">A new challenge . Every single day</p>
       </section>
     </main>

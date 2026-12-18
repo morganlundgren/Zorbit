@@ -88,9 +88,9 @@ export default function App() {
 
 	// Utan rörelse (reglaget "Motion" på 0 %) byts sidan direkt
 	function startGame() {
-		if (values.motion === 0) setScreen("game")
-		else setLaunching(true)
-	}
+    setLaunching(true)
+}
+	
 
 	// spara ljudinställningen
 	useEffect(() => {
