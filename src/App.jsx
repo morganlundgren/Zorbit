@@ -9,6 +9,7 @@ import Home from "@/pages/Home"
 import Game from "@/pages/Game"
 import RoundSummary from "@/pages/RoundSummary"
 import Settings from "@/pages/Settings"
+import Description from "@/pages/Description"
 
 import ShipSelection from "@/pages/ShipSelection"
 
@@ -17,7 +18,7 @@ const SOUND_STORAGE_KEY = "zorbit.muted.v1"
 
 /*
 function loadScreen() {
-    return "home"
+	return "home"
 }
 */
 
@@ -25,21 +26,21 @@ function loadScreen() {
 // men visar startsidan först om applikationen startas om
 // och klickar man på start-knappen så går den till där spelaren var senast
 function loadScreen() {
-    try {
+	try {
 		// lagrar vilken sida spelaren var senast på
-        const saved = localStorage.getItem(SCREEN_STORAGE_KEY)
-        const isReload = sessionStorage.getItem("zorbit.session.v1") === "active"
-        if (isReload && ["home", "game", "summary", "settings", "ships"].includes(saved)) {
-            return saved === "summary" ? "game" : saved
-        }
+		const saved = localStorage.getItem(SCREEN_STORAGE_KEY)
+		const isReload = sessionStorage.getItem("zorbit.session.v1") === "active"
+		if (isReload && ["home", "game", "summary", "settings", "ships", "description"].includes(saved)) {
+			return saved === "summary" ? "game" : saved
+		}
 
 		// sessionStorage avgör om sidan laddas om i webbläsarsession
 		// för ny applikationsstart visas alltid startsidan "Home"
-        sessionStorage.setItem("zorbit.session.v1", "active")
-        return "home"
-    } catch {
-        return "home"
-    }
+		sessionStorage.setItem("zorbit.session.v1", "active")
+		return "home"
+	} catch {
+		return "home"
+	}
 }
 
 // läser om ljudet var avstängt senast eller inte
@@ -146,8 +147,12 @@ export default function App() {
 		return <Settings muted={muted} onToggleMute={toggleMute} onNavigate={setScreen} />
 	}
 
-	if(screen=== "ships"){
-		return <ShipSelection muted={muted} onToggleMute={toggleMute} onNavigate={setScreen}/>
+	if (screen === "ships") {
+		return <ShipSelection muted={muted} onToggleMute={toggleMute} onNavigate={setScreen} />
+	}
+
+	if (screen === "description") {
+		return <Description muted={muted} onToggleMute={toggleMute} onNavigate={setScreen} />
 	}
 
 	// Under övergången ligger startsidan ovanpå spelsidan. Båda behåller sin plats i trädet,

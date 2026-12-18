@@ -61,9 +61,13 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
       {/* Titel */}
       <section className="relative z-10 mt-2 flex flex-col items-center px-6 text-center">
         <h1 className="font-orbitron text-6xl font-bold tracking-wide text-indigo-50 sm:text-8xl">Zorbit</h1>
+        
+        
         <p className="mt-8 max-w-xl text-base uppercase tracking-wide text-indigo-300 sm:text-xl">
-          Guess the weight of five items and collect points to escape the black hole
+          GUESS. SCORE. ESCAPE
         </p>
+        
+
       </section>
 
       {/* Start-knapp och fotnot */}
@@ -78,7 +82,8 @@ export default function Home({ launching = false, muted, onToggleMute, onStart, 
           onFocus={() => setHot(true)}
           onBlur={() => setHot(false)}
         >{played === null ? "Loading…" : played ? "See results" : "Start flight"}</HazardButton>
-        <p className="text-sm text-indigo-300 sm:text-lg">5 items · 30 seconds each · new round every day</p>
+        
+        <p className="text-sm text-indigo-300 sm:text-lg">A new challenge . Every single day</p>
       </section>
     </main>
   )

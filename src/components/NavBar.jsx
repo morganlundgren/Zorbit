@@ -1,4 +1,4 @@
-import { Settings, Volume2, VolumeX } from "lucide-react"; // CircleQuestionMark behövs om "How to play"-knappen aktiveras igen
+import { Settings, Volume2, VolumeX, CircleHelp } from "lucide-react"; // CircleQuestionMark behövs om "How to play"-knappen aktiveras igen
 import RocketIcon from "@/components/RocketIcon";
 
 // Toppmeny med ljud-, inställnings- och skeppsknapp. `active` är skärmen som visas just nu.
@@ -25,18 +25,22 @@ export default function NavBar({ active, onNavigate, muted, onToggleMute }) {
           aria-label="Settings"
           aria-current={active === "settings" ? "page" : undefined}
           onClick={() => onNavigate?.(active === "settings" ? "home" : "settings")}
-          className={`transition-colors hover:text-white ${
-            active === "settings" ? "text-white" : ""
-          }`}
+          className={`transition-colors hover:text-white ${active === "settings" ? "text-white" : ""
+            }`}
         >
           <Settings className="size-9" />
         </button>
 
-        {/*
-        <button type="button" aria-label="How to play" className="transition-colors hover:text-white">
-          <CircleQuestionMark className="size-9" />
+        <button
+          type="button"
+          aria-label="How to play"
+          aria-current={active === "description" ? "page" : undefined}
+          onClick={() => onNavigate?.(active === "description" ? "home" : "description")}
+          className={`transition-colors hover:text-white ${active === "description" ? "text-white" : ""
+            }`}
+        >
+          <CircleHelp className="size-9" />
         </button>
-        */}
 
         <button
           type="button"
